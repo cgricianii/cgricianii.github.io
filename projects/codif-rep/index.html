@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre tarif Citeo</title>
+<meta name="description" content="Arbre de décision interactif des tarifs matériaux Citeo pour les emballages ménagers, 2023 et 2024. Par Cristina Gricianii.">
+<script data-goatcounter="https://cgricianii.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an audit control sheet, calm and exact
+   IDEA Citeo's printed decision tree, one column per declaration year
+   PICTURE the live decision path: a rail of question cards ending on the tariff code
+   COLOUR white or night ground, slate accent, muted material swatches from the guides
+   TYPE Cabin 700 for titles and codes, Cabin 400 for text
+   LAYOUT title, examples and result bar, then 2023 | 2024 trees side by side; stacked under 820px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181b);--ink:light-dark(#1e2327,#e4e7ea);--mut:light-dark(#5d666e,#9ba4ac);--line:light-dark(#d8dcdf,#343a40);--panel:light-dark(#f3f5f6,#1e2226);--acc:light-dark(#3f5f6e,#93b3c1);--accbg:light-dark(#e5edf0,#223139);
+--ac:#8b9096;--al:#7f97b0;--pc:#c4a08c;--br:#b98f9b;--ve:#92ad93;--pl:#86a9b6;--cx:#5f818d;--pv:#a68e8e;--au:#c1ac7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cabin,"Gill Sans","Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.lede{color:var(--mut);max-width:70ch;margin:0}
+.ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.ex span{color:var(--mut);font-size:14px;margin-right:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.pre{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.pre:hover{border-color:var(--acc)}.pre.on{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:600}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--line);padding:10px max(4vw,16px)}
+.bar .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.res{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.res b{font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.col header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+.yr{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.yr small{display:block;font-size:14px;font-weight:400;color:var(--mut);letter-spacing:0;margin-top:6px}
+.tg{display:flex;gap:6px}
+.tg button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;min-height:36px}
+.tg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.path{position:relative;padding-left:26px}
+.path::before{content:"";position:absolute;left:8px;top:14px;bottom:24px;width:2px;background:var(--acc);opacity:.55}
+.nd{position:relative;margin-bottom:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.nd::before{content:"";position:absolute;left:-23px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.nd.cur::before{background:var(--acc)}
+.qt{font-weight:600;margin:0 0 4px;font-size:17px;line-height:1.3}
+.hp{color:var(--mut);font-size:14px;margin:0 0 10px}
+.hp ul{margin:6px 0 0;padding-left:18px}.hp li{margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;font-size:15px;text-align:left;min-height:42px;line-height:1.3}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.lf{background:var(--accbg);border-color:transparent}
+.lf::before{background:var(--acc);border-color:var(--acc);border-radius:3px}
+.lf h3{margin:0 0 8px;font-size:20px;line-height:1.2}
+.lf p{margin:8px 0 0;font-size:15px}
+.ref{color:var(--mut);font-size:13px}
+.code{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:14px;line-height:1.25}
+.code i{width:11px;height:11px;border-radius:2px;flex:none}
+.code b{font-size:15px;white-space:nowrap}
+.code em{font-style:normal;color:var(--mut);white-space:nowrap}
+.lf .code{font-size:15px;padding:7px 11px}.lf .code b{font-size:24px}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.pend{color:var(--mut);font-style:italic}
+.ol ul{list-style:none;margin:4px 0 0;padding-left:16px;border-left:1px solid var(--line)}
+.ol li{margin:3px 0;position:relative}
+.ol li::before{content:"";position:absolute;left:-16px;top:16px;width:12px;border-top:1px solid var(--line)}
+.oq{font-weight:600;font-size:15px;margin:2px 0}
+.ob{background:none;border:0;padding:4px 6px;border-radius:6px;font-size:14px;text-align:left;color:var(--mut);min-height:32px}
+.ob:hover{background:var(--panel);color:var(--ink)}
+.ol li.on>.ob{color:var(--acc);font-weight:600;background:var(--accbg)}
+.ol li.on>ul{border-left-color:var(--acc)}
+.ol .code{margin:2px 0 4px}
+.reset{margin-top:4px;border:0;background:none;color:var(--acc);text-decoration:underline;font-size:14px;padding:6px 0}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.up{color:var(--mut)}
+.note{font-size:15px;margin:0 0 10px}
+.src{font-size:14px;color:var(--mut)}.src a{color:var(--acc)}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.cols,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar .wrap{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);font-weight:600}.yr{font-size:36px}}
+@media(prefers-reduced-motion:no-preference){.nd{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p style="margin:0 0 14px"><a href="../../" style="color:var(--acc);font-size:14px;text-decoration:none">← Portfolio de Cristina Gricianii</a></p>
+<h1>Quel tarif matériau pour chaque unité d’emballage, en 2023 et en 2024&nbsp;?</h1>
+<p class="lede">Déclaration par UVC, emballages ménagers Citeo. Testez chaque unité d’emballage (UE) séparément : un bouchon, un opercule ou un couvercle est une UE à part entière. Une barquette à film non pelable ou un blister non séparable ne forment qu’une seule UE.</p>
+<div class="ex" id="ex"><span>Exemples :</span></div>
+</div></section>
+
+<div class="bar"><div class="wrap"><div class="res" id="r23"></div><div class="res" id="r24"></div></div></div>
+
+<section class="band"><div class="wrap cols">
+<div class="col" id="c23"><header><div class="yr">2023<small>Mises en marché 2023, déclarées avant le 29/02/2024</small></div><div class="tg"><button data-m="g" data-t="23" class="on">Pas à pas</button><button data-m="f" data-t="23">Arbre complet</button></div></header><div id="t23"></div></div>
+<div class="col" id="c24"><header><div class="yr">2024<small>Mises en marché 2024, déclarées avant le 28/02/2025</small></div><div class="tg"><button data-m="g" data-t="24" class="on">Pas à pas</button><button data-m="f" data-t="24">Arbre complet</button></div></header><div id="t24"></div></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Ce qui change entre 2023 et 2024</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Point de contrôle</th><th>2023</th><th>2024</th></tr></thead><tbody id="diff"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div><h2>Grille des tarifs au poids</h2>
+<div class="scroll"><table><thead><tr><th>Code</th><th>Catégorie</th><th class="n">2023</th><th class="n">2024</th><th class="n">Écart</th></tr></thead><tbody id="tar"></tbody></table></div>
+<p class="ref">En centimes d’euro par kg. Contribution au poids uniquement, hors contribution à l’unité et éco-modulation.</p></div>
+<div><h2>Avant de classer</h2>
+<p class="note">Le matériau principal est le plus lourd de l’unité.</p>
+<p class="note">Étiquette collée : son poids peut être déclaré sur le matériau de l’UE qui la porte. En 2024, elle ne compte pas comme une UE, et une étiquette papier sur un plastique ne fait pas basculer en 6.6.2.</p>
+<p class="note">Ne se déclarent pas à part : les éléments sans assemblage à la fabrication (brique sans bouchon) et les éléments prédécoupés (bague d’inviolabilité, blister prédécoupé).</p>
+<p class="src">Sources : Citeo, <a href="https://ecd-bo.citeo.com/ecd2/medias/citeo/public/fr/guide-du-tarif-2023.pdf">Guide du tarif 2023</a> (30/09/2022) ; <a href="https://www.abv-group.com/wp-content/uploads/2023/11/guide-de-la-declaration-emballages-2023.pdf">Guide de la déclaration 2023</a> (p. 15, 19-20) ; Guide de la déclaration 2024 (p. 14-16, 19) ; <a href="https://cdn.citeo.com/mkt/CITEO_SERVICES/Guide%20du%20tarif_2024.pdf">Guide du tarif 2024</a> (29/09/2023, sous réserve de ré-agrément). Aide au contrôle : en cas de doute, le texte des guides fait foi.</p>
+</div>
+</div></section>
+
+<script>
+{
+const T={'1':['Acier',4.88,5.72,'ac'],'2':['Aluminium',13.03,15.34,'al'],'3':['Papier-carton (hors brique)',17.07,20.19,'pc'],'4':['Brique',25.82,30.41,'br'],'5':['Verre',1.27,1.50,'ve'],
+'6.1':['Bouteille/flacon PET clair',33.04,38.16,'pl'],'6.2.1':['Bouteille/flacon PE',35.95,41.98,'pl'],'6.2.2':['Bouteille/flacon PP',35.95,41.98,'pl'],'6.2.3':['Bouteille/flacon PET foncé/coloré',35.78,46.94,'pl'],
+'6.3.1':['Rigide PE (hors B&F)',35.95,41.98,'pl'],'6.3.2':['Rigide PP (hors B&F)',35.95,41.98,'pl'],'6.3.3':['Rigide PET (hors B&F)',38.91,50.74,'pl'],'6.4':['Souple PE',42.21,54.65,'pl'],
+'6.5':['Rigide PS (dont XPS, PSE)',45.44,58.36,'pl'],'6.6.1':['Souple PP',48.74,62.27,'pl'],'6.6.2':['Complexe ou autres résines hors PVC',55.28,69.90,'cx'],'6.7':['Emballage contenant du PVC',65.36,76.32,'pv'],
+'7.1':['Bois, liège',37.58,20.19,'au'],'7.2':['Textile, autres matériaux',49.02,57.24,'au'],'7.3':['Grès, porcelaine, céramique',57.19,66.78,'au']};
+const f2=n=>n.toFixed(2).replace('.',',');
+const L=(codes,title,text,ref)=>({leaf:1,codes,title,text,ref});
+const Q=(q,help,opts)=>({q,help,opts});
+const fmt=(y,note)=>Q('Quel est le format de l’élément plastique ?',note||null,[
+ ['souple','Souple (film, sachet, doypack)',Q('Quelle résine ?',null,[['pe','PE (PEBD, LLDPE, PEHD)',L(['6.4'])],['pp','PP',L(['6.6.1'])],['pvc','PVC',L(['6.7'])],['autre','Autre résine ou complexe (PET, PLA, PS…)',L(['6.6.2'])]])],
+ ['rigide','Rigide, hors bouteille et flacon',Q('Quelle résine ?',null,[['pe','PE',L(['6.3.1'])],['pp','PP',L(['6.3.2'])],['pet','PET',L(['6.3.3'])],['ps','PS (dont XPS, PSE)',L(['6.5'])],['pvc','PVC',L(['6.7'])],['autre','Autre (PLA, ABS, PETG, PMMA…)',L(['6.6.2'])]])],
+ ['bf','Bouteille ou flacon',Q('Quelle résine ?',y===2023?'PET bleu : jusqu’au bleu de la bouteille Quézac, c’est du PET clair (p. 19).':'Depuis 2023, le PET bleu se déclare en PET clair (p. 15).',[['petc','PET clair',L(['6.1'])],['pe','PE',L(['6.2.1'])],['pp','PP',L(['6.2.2'])],['petf','PET foncé ou coloré',L(['6.2.3'])],['pvc','PVC',L(['6.7'])],['autre','Autre (PLA, PETG, PC, SAN…)',L(['6.6.2'])]])]]);
+const ex23=['Barrière 3 couches PA dans un rigide PET','Barrière EVOH dans un rigide ou souple PE','Barrière EVOH dans un rigide PP','Mélange ou multicouche rigide PE/PP','Barrière EVOH PE dans un rigide PS','Mélange rigide PET/PE','Mélange souple PE/PP (ou PP/PE)'];
+const ex24=['Rigide PET avec barrière 3 couches PA (bouteille d’eau gazeuse verte)','Rigide ou souple PE avec barrière EVOH (doypack de produit humide)','Rigide PP avec barrière EVOH (plat bébé à réchauffer)','Rigide PE/PP en mélange ou multicouche (couvercle de glace)','Rigide PS, dont XPS, avec barrière EVOH PE (pots de compote par 4)','Rigide PET/PE clair multicouche (barquette de jambon)','Souple PP et PP/PE si le PP est majoritaire (sachet de bonbons)'];
+const m23=c=>Q('L’unité contient-elle d’autres matériaux ?','Fenêtre plastique, charnière, pompe, agrafes…',[
+ ['non','Non, un seul matériau',L([c])],
+ ['oui','Oui',Q('Le matériau principal pèse-t-il plus de 80 % de l’unité ?',null,[
+  ['p80','Oui, plus de 80 %',L([c],'Option : tout au tarif du matériau principal','Vous pouvez déclarer 100 % du poids au tarif du matériau majoritaire, ou détailler matériau par matériau. Exemple du guide : boîte de jouet carton 115 g + fenêtre PE 12 g = 127 g en papier-carton, ou 115 g en papier-carton + 12 g en souple PE (6.4).','Guide déclaration 2023, p. 15')],
+  ['m80','Non, 80 % ou moins',L([c],'Répartir le poids entre les matériaux','Chaque matériau part à son tarif. Une part plastique se classe selon son format et sa résine (une fenêtre PE souple va en 6.4). Exemple : bouteille de 10 g, 60 % verre et 40 % acier = 6 g en verre + 4 g en acier.','Guide déclaration 2023, p. 15')]])]]);
+const tree23=Q('Quel est le matériau principal de l’unité d’emballage ?','C’est le matériau le plus lourd de l’unité (p. 19).',[
+ ['plast','Plastique',Q('L’unité est-elle composée de plusieurs matériaux ou résines ?','Une étiquette collée ne compte pas : son poids peut aller sur la résine de l’unité (p. 15).',[
+  ['mono','Non, une seule résine',fmt(2023)],
+  ['multi','Oui',Q('Comment sont-ils assemblés ?','Corps en plastique : la règle des 80/20 ne s’applique pas (p. 15 et 20).',[
+   ['dist','Éléments distincts (bouchon solidaire, opercule non pelable, pompe, cartonnette)',L([],'Répartir élément par élément','Chaque élément repasse dans l’arbre avec son propre matériau. Exemples du guide : bouteille PET clair 25 g en 6.1 et bouchon PE 2 g en 6.3.1 ; opercule PE/PP 2,5 g en 6.6.2 ; coque PET 15 g en rigide PET et cartonnette 10 g en papier-carton (3). Le guide 2023 note la barquette et la coque PET en 6.1 sur ces exemples ; la grille tarifaire place le rigide PET en 6.3.3.','Guide déclaration 2023, p. 20')],
+   ['cx','Indissociables : multicouche, laminé, mélange de résines',Q('La combinaison fait-elle partie des 7 associations reconnues ?',['Reconnues recyclables par le COTREP, tarif de la résine principale (p. 15) :',...ex23],[
+    ['exo','Oui',fmt(2023,'Déclarez au tarif de la résine principale de la combinaison.')],
+    ['exn','Non',L(['6.6.2'],'Emballage complexe','100 % du poids de l’élément en 6.6.2. Exemple : film souple 90 % LLDPE / 10 % PET.','Guide déclaration 2023, p. 15 et 19')]])]])]])],
+ ['pc','Papier-carton',Q('Est-ce une brique (lait, jus, soupe…) ?',null,[['bri','Oui, une brique',L(['4'],'Brique','La brique a son tarif propre : la règle des 80/20 ne s’applique pas.','Guide déclaration 2023, p. 15')],['nbri','Non',m23('3')]])],
+ ['ver','Verre',m23('5')],['aci','Acier',m23('1')],['alu','Aluminium',m23('2')],
+ ['aut','Autre matériau',Q('Lequel ?',null,[['bois','Bois, liège',m23('7.1')],['tex','Textile, autres',m23('7.2')],['cer','Grès, porcelaine, céramique',m23('7.3')]])]]);
+const tree24=Q('De quoi l’unité d’emballage est-elle faite ?','Une étiquette collée ne compte pas : son poids va sur le matériau de l’unité, et une étiquette papier sur un plastique ne fait pas passer en 6.6.2 (p. 14-15).',[
+ ['bri','Une brique (lait, jus, soupe…)',L(['4'],'Brique','Tarif spécifique : ni la règle des 95 % ni la répartition ne s’appliquent.','Guide déclaration 2024, p. 14')],
+ ['mono','Un seul matériau, une seule résine',Q('Quel matériau ?',null,[['plast','Plastique',fmt(2024)],['pc','Papier-carton',L(['3'])],['ver','Verre',L(['5'])],['aci','Acier',L(['1'])],['alu','Aluminium',L(['2'])],['bois','Bois, liège',L(['7.1'])],['tex','Textile, autres',L(['7.2'])],['cer','Grès, porcelaine, céramique',L(['7.3'])]])],
+ ['multi','Plusieurs matériaux ou plusieurs résines',Q('L’unité contient-elle du plastique ?',null,[
+  ['nopl','Non',Q('Un matériau pèse-t-il plus de 95 % de l’unité ?',null,[
+   ['p95','Oui, plus de 95 %',L([],'Option : tout au tarif du matériau majoritaire','Vous pouvez déclarer 100 % du poids au tarif du matériau à plus de 95 %, ou détailler. Exemples du guide : bocal verre 96 % + charnière acier 4 %, tout en verre (5) ; boîte de camembert bois 98 % + agrafes 2 %, tout en bois (7.1).','Guide déclaration 2024, p. 14')],
+   ['m95','Non, 95 % ou moins',L([],'Répartir le poids entre les matériaux','Chaque matériau part à son propre tarif.','Guide déclaration 2024, p. 15')]])],
+  ['pl','Oui',Q('Le corps est-il en verre ou en métal, avec seulement des traces de plastique ?','Par exemple : bouteille en verre avec revêtement plastique, canette avec vernis époxy.',[
+   ['trace','Oui, des traces',L(['5','1','2'],'Part plastique sur le matériau majoritaire','Recommandé : déclarer la part plastique sur le verre ou le métal majoritaire.','Guide déclaration 2024, p. 14')],
+   ['ntrace','Non',Q('Le plastique pèse-t-il plus de 50 % de l’unité ?',null,[
+    ['p50','Oui, plus de 50 %',Q('Comment sont-ils assemblés ?','100 % du poids va dans les catégories plastiques, même si d’autres matériaux sont présents (p. 15).',[
+     ['dist','Éléments associés d’une seule résine chacun (bouteille + bouchon solidaire, barquette + opercule)',L([],'Chaque résine déclarée à part','Exemples du guide : bouteille PET clair 25 g en 6.1 et bouchon PE 2 g en 6.3.1 ; barquette PET 20 g en 6.3.3 et opercule PE/PP 2,5 g en 6.6.2. Repassez chaque élément dans l’arbre.','Guide déclaration 2024, p. 14 et 19')],
+     ['cx','Complexe : multicouche, laminé, mélange de résines ou plastique + autre matériau',Q('La combinaison fait-elle partie des 7 exceptions ?',['Tarif de la résine principale possible pour (p. 14) :',...ex24],[
+      ['exo','Oui',fmt(2024,'Déclarez au tarif de la résine principale.')],
+      ['exn','Non',L(['6.6.2'],'Emballage complexe','100 % du poids de l’unité en 6.6.2, autres matériaux compris. Exemples : film souple 90 % LLDPE / 10 % PET ; pompe PP + complexe + PE + ressort acier (9 g), tout en 6.6.2.','Guide déclaration 2024, p. 14-15 et 19')]])]])],
+    ['m50','Non, 50 % ou moins',L(['6.6.2'],'Répartir, avec la part plastique en 6.6.2','Les matériaux non plastiques vont chacun à leur tarif ; la part plastique va en 6.6.2, même sous 5 %. Exemples : tube carton 96 % / PE 4 %, soit carton en 3 et PE en 6.6.2 ; pot de yaourt carton 7,65 g + PE 1,35 g, soit 3 + 6.6.2.','Guide déclaration 2024, p. 14 et 19')]])]])]])]]);
+const trees={'23':{y:2023,root:tree23,s:[],m:'g'},'24':{y:2024,root:tree24,s:[],m:'g'}};
+const presets=[
+ ['Film 90 % LLDPE / 10 % PET',['plast','multi','cx','exn'],['multi','pl','ntrace','p50','cx','exn']],
+ ['Boîte carton 115 g + fenêtre PE 12 g',['pc','nbri','oui','p80'],['multi','pl','ntrace','m50']],
+ ['Bouteille PET + bouchon PE solidaire',['plast','multi','dist'],['multi','pl','ntrace','p50','dist']],
+ ['Sachet souple PE/PP, PE majoritaire',['plast','multi','cx','exo','souple','pe'],['multi','pl','ntrace','p50','cx','exn']],
+ ['Bocal verre 96 % + charnière acier',['ver','oui','p80'],['multi','nopl','p95']]];
+const keys=(root,ks)=>{const s=[];let n=root;for(const k of ks){if(!n.opts)break;const i=n.opts.findIndex(o=>o[0]===k);if(i<0)break;s.push(i);n=n.opts[i][2]}return s};
+const chip=(c,y,big)=>{const t=T[c];return `<span class="code"><i style="background:var(--${t[3]})"></i><b>${c}</b> ${big?t[0]:''}<em>${f2(y===2023?t[1]:t[2])} c€/kg</em></span>`};
+const leafCard=(n,y)=>`<div class="nd lf"><h3>${n.title||T[n.codes[0]][0]}</h3>${n.codes.length?`<div class="codes">${n.codes.map(c=>chip(c,y,1)).join('')}</div>`:''}${n.text?`<p>${n.text}</p>`:''}<p class="ref">${n.ref||(y===2023?'Guide tarif 2023, p. 10-11 ; guide déclaration 2023, p. 19':'Guide déclaration 2024, p. 15')}</p></div>`;
+const help=h=>!h?'':Array.isArray(h)?`<div class="hp">${h[0]}<ul>${h.slice(1).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:`<p class="hp">${h}</p>`;
+const walk=t=>{let n=t.root;for(const i of t.s){if(!n.opts)break;n=n.opts[i][2]}return n};
+function guided(id){const t=trees[id];let n=t.root,h='';for(let d=0;;d++){if(n.leaf){h+=leafCard(n,t.y);break}const sel=t.s[d];h+=`<div class="nd ${sel==null?'cur':''}"><p class="qt">${n.q}</p>${help(n.help)}<div class="chips">${n.opts.map((o,i)=>`<button class="chip ${i===sel?'on':''}" data-t="${id}" data-p="${t.s.slice(0,d).concat(i).join('.')}">${o[1]}</button>`).join('')}</div></div>`;if(sel==null)break;n=n.opts[sel][2]}return `<div class="path">${h}</div><button class="reset" data-r="${id}">Recommencer</button>`}
+function outline(n,p,id,y,s){if(n.leaf)return `<div>${n.codes.length?n.codes.map(c=>chip(c,y,0)).join(' '):''} ${n.title?`<span class="ref">${n.title}</span>`:`<span class="ref">${T[n.codes[0]][0]}</span>`}</div>`;
+ return `<div class="oq">${n.q}</div><ul>${n.opts.map((o,i)=>{const q=p.concat(i);const on=q.every((v,k)=>s[k]===v);return `<li class="${on?'on':''}"><button class="ob" data-t="${id}" data-p="${q.join('.')}">${o[1]}</button>${outline(o[2],q,id,y,s)}</li>`}).join('')}</ul>`}
+function full(id){const t=trees[id];const n=walk(t);return (n.leaf?`<div class="path">${leafCard(n,t.y)}</div>`:'')+`<div class="ol">${outline(t.root,[],id,t.y,t.s)}</div><button class="reset" data-r="${id}">Recommencer</button>`}
+function sum(id){const t=trees[id];const n=walk(t);const lab=`<b>${t.y}</b>`;if(!n.leaf)return `${lab}<span class="pend">en cours, ${t.s.length} réponse${t.s.length>1?'s':''}</span>`;return `${lab}${n.codes.length?n.codes.map(c=>chip(c,t.y,0)).join(''):''}<span>${n.title||T[n.codes[0]][0]}</span>`}
+function draw(){for(const id of ['23','24']){const t=trees[id];document.getElementById('t'+id).innerHTML=t.m==='g'?guided(id):full(id);document.getElementById('r'+id).innerHTML=sum(id);document.querySelectorAll(`.tg button[data-t="${id}"]`).forEach(b=>b.classList.toggle('on',b.dataset.m===t.m))}
+ const cur=JSON.stringify([trees['23'].s,trees['24'].s]);document.querySelectorAll('.pre').forEach((b,i)=>b.classList.toggle('on',JSON.stringify([keys(tree23,presets[i][1]),keys(tree24,presets[i][2])])===cur))}
+document.getElementById('ex').insertAdjacentHTML('beforeend',presets.map((p,i)=>`<button class="pre" data-x="${i}">${p[0]}</button>`).join(''));
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.x!=null){const p=presets[+b.dataset.x];trees['23'].s=keys(tree23,p[1]);trees['24'].s=keys(tree24,p[2]);draw();return}
+ if(b.dataset.r){trees[b.dataset.r].s=[];draw();return}
+ if(b.dataset.m){trees[b.dataset.t].m=b.dataset.m;draw();return}
+ if(b.dataset.p!=null&&b.dataset.t){trees[b.dataset.t].s=b.dataset.p.split('.').map(Number);draw()}});
+const diff=[
+ ['Règle du matériau majoritaire','Plus de 80 % : option tout au tarif du matériau principal','Plus de 95 %, et seulement si l’unité ne contient pas de plastique'],
+ ['Corps en plastique avec d’autres matériaux','Pas de règle majoritaire : poids réparti élément par élément','Plastique à plus de 50 % : 100 % du poids en catégories plastiques ; complexe en 6.6.2'],
+ ['Petite part plastique sur un emballage non plastique','Tarif de sa résine (fenêtre PE en 6.4), ou tout au matériau principal s’il dépasse 80 %','Toujours en 6.6.2, même sous 5 %, sauf traces sur verre ou métal'],
+ ['Souple PE/PP','Exception : tarif de la résine principale, quelle qu’elle soit','Exception seulement si le PP est majoritaire (6.6.1) ; PE majoritaire en 6.6.2'],
+ ['Rigide PET/PE','« Mélange rigide PET/PE »','« PET/PE clair multicouche » (barquette de jambon)'],
+ ['Souple PET/PE (ex. 90 % LLDPE / 10 % PET)','6.6.2, 55,28 c€/kg','6.6.2, 69,90 c€/kg']];
+document.getElementById('diff').innerHTML=diff.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+document.getElementById('tar').innerHTML=Object.entries(T).map(([c,t])=>`<tr><td><span class="sw" style="background:var(--${t[3]})"></span><b>${c}</b></td><td>${t[0]}</td><td class="n">${f2(t[1])}</td><td class="n">${f2(t[2])}</td><td class="n up">${t[2]>=t[1]?'+':'−'}${Math.abs(Math.round((t[2]/t[1]-1)*100))} %</td></tr>`).join('');
+const p0=presets[0];trees['23'].s=keys(tree23,p0[1]);trees['24'].s=keys(tree24,p0[2]);
+draw();
+}
+</script>
+</body>
+</html>

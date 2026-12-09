@@ -29,3 +29,13 @@ Mark at most one project with `featured: true` for the large card at the top.
 - Email: cgricianii@gmail.com
 - LinkedIn: https://www.linkedin.com/in/cgricianii
 - GitHub: https://github.com/cgricianii
+
+## Live demos
+
+- `projects/tricot/` — Mes patrons tricot (knitting companion app, in French). Progress is saved in the visitor's browser.
+- `projects/codif-rep/` — interactive decision tree for Citeo packaging tariff codes (2023 and 2024).
+
+## Visit statistics
+
+The site uses [GoatCounter](https://www.goatcounter.com) (no cookies, no consent banner needed), with the code `cgricianii`.
+Dashboard: https://cgricianii.goatcounter.com. Clicks on the CV, the demos, LinkedIn and the email button are counted as events (`click-…`).

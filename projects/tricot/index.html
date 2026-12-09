@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes patrons tricot</title>
+<meta name="description" content="Une appli pour apprendre à tricoter : gestes animés, patrons et suivi des rangs. Par Cristina Gricianii.">
+<script data-goatcounter="https://cgricianii.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby: calm, airy, few words
+   IDEA a knitter's pattern card: the finished piece on top, the gestures to learn, then a row tally to tick
+   PICTURE the finished piece drawn in its own colours; looping gesture diagrams with simple drawn hands
+   COLOUR cream ground, sage field, the yarn colours of each pattern, warm wood for needles; dark olive ink
+   TYPE Nunito 800 titles + Nunito text
+   LAYOUT sage band: title, pattern chips, full-width picture, specs. Gestures as a snap carousel. Rows: summary beside the tick list; phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3ea,#171b17);
+--card:light-dark(#fffdf8,#20251f);
+--ink:light-dark(#2a2e28,#ece8de);
+--mut:light-dark(#646a60,#a9aea0);
+--line:light-dark(#e4ddcd,#353c34);
+--sage:light-dark(#bccbb5,#2b362c);
+--sage-l:light-dark(#e3eadf,#253025);
+--sage-d:light-dark(#47654a,#a8c5a3);
+--red:light-dark(#c4463d,#dc6a60);
+--red-d:light-dark(#99332c,#b4524a);
+--navy:light-dark(#263a63,#8aa5d8);
+--navy-d:light-dark(#18284a,#6a86bb);
+--cream:light-dark(#f4ecda,#e6dcc4);
+--cream-d:light-dark(#c9b98f,#a99a76);
+--skin:light-dark(#f1d1ba,#d2ab90);
+--skin-d:light-dark(#c69578,#9c7459);
+--wood:light-dark(#dcbf93,#b49b73);
+--wood-d:light-dark(#ad8c5d,#8a7350)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:22px}
+p{margin:.35em 0}
+a{color:var(--sage-d);font-weight:700}
+.mut{color:var(--mut)}
+.hero{background:var(--sage)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--sage-l);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;border:1.5px solid transparent}
+.chip[aria-current=page]{background:var(--card);border-color:var(--sage-d)}
+.sub{font-size:17px;margin-top:6px;max-width:64ch}
+.pic{display:block;width:100%;height:auto;max-height:340px;margin:12px auto 4px}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.specs li{background:var(--sage-l);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+.gh{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.nav{display:flex;align-items:center;gap:10px}
+.cnt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Nunito,sans-serif;padding:0 16px;cursor:pointer}
+.btn:hover{border-color:var(--sage-d)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.on{background:var(--sage-d);border-color:var(--sage-d);color:var(--card)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.track:focus-visible{outline:3px solid var(--sage-d);outline-offset:2px}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+.track::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center}
+.anim{position:relative;display:block;width:100%;aspect-ratio:16/10;border:0;padding:0;border-radius:16px;background:var(--sage-l);cursor:pointer}
+.anim svg{position:absolute;inset:0;width:100%;height:100%}
+.ps{position:absolute;right:10px;top:10px;background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s}
+.anim.paused .ps{opacity:1}
+.num{font-size:14px;font-weight:800;color:var(--sage-d);margin:0 0 4px}
+.card h3{font-size:clamp(24px,3vw,28px);margin-bottom:8px}
+.keys{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0}
+.keys li{border:1.5px solid var(--sage-d);color:var(--sage-d);border-radius:999px;padding:3px 12px;font-weight:800;font-size:14px}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:10px}
+.dot{width:32px;height:32px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.dot::after{content:"";width:10px;height:10px;border-radius:5px;background:var(--line);transition:width .2s}
+.dot[aria-current=true]::after{width:26px;background:var(--sage-d)}
+.wd{fill:var(--wood);stroke:var(--wood-d);stroke-width:1.2}
+.lp{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.ln{fill:none;stroke:var(--navy);stroke-width:5;stroke-linecap:round}
+.lo{fill:none;stroke:var(--cream-d);stroke-width:7;stroke-linecap:round}
+.lc{fill:none;stroke:var(--cream);stroke-width:4;stroke-linecap:round}
+.yn{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.ynv{fill:none;stroke:var(--navy);stroke-width:4;stroke-linecap:round}
+.ych{fill:none;stroke:var(--navy);stroke-width:3;stroke-dasharray:5 5;opacity:.7}
+.ch{fill:none;stroke:var(--red);stroke-width:4}
+.rd{fill:var(--red)}
+.nv{fill:var(--navy)}
+.cr{fill:var(--cream);stroke:var(--cream-d);stroke-width:1}
+.fb{fill:var(--red);opacity:.38}
+.hd{fill:var(--skin);stroke:var(--skin-d);stroke-width:1.6}
+.tn{stroke:var(--mut);stroke-width:3;stroke-linecap:round}
+.mc{fill:var(--card);stroke:var(--line);stroke-width:2}
+.hl{fill:none;stroke:var(--sage-d);stroke-width:15;stroke-linecap:round;animation:pulse 1.1s ease-in-out infinite alternate}
+.ring{fill:none;stroke:var(--sage-d);stroke-width:3.5;animation:pulse 1.1s ease-in-out infinite alternate}
+.ar{fill:none;stroke:var(--sage-d);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cap rect{fill:var(--card)}
+.cap text{fill:var(--ink);font:700 13.5px Nunito,sans-serif;text-anchor:middle}
+.lab{fill:var(--mut);font:700 13px Nunito,sans-serif}
+.tagp{fill:var(--sage-d)}
+.tagt{fill:var(--card);font:800 14px Nunito,sans-serif;text-anchor:middle}
+.fr{opacity:0;animation:fr var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes fr{0%{opacity:0}2%{opacity:1}23.5%{opacity:1}25%{opacity:0}100%{opacity:0}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop var(--d) ease-out infinite;animation-delay:var(--dl)}
+@keyframes pop{0%,5%{transform:scale(0)}11%{transform:scale(1.15)}14%,100%{transform:scale(1)}}
+.lift{animation:lift var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes lift{0%,5%{transform:translate(0,40px)}16%,100%{transform:translate(0,0)}}
+.slide{animation:slide var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes slide{0%,5%{transform:translate(28px,0)}16%,100%{transform:translate(0,0)}}
+.slideL{animation:slideL var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes slideL{0%,5%{transform:translate(0,0)}16%,100%{transform:translate(-38px,0)}}
+.slideU{animation:slideU var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes slideU{0%,5%{transform:translate(30px,40px)}16%,100%{transform:translate(0,0)}}
+.away{animation:away var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes away{0%,5%{transform:translate(0,0)}16%,100%{transform:translate(-18px,26px)}}
+.over{animation:over var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes over{0%,5%{transform:translate(0,0);opacity:1}14%{transform:translate(-24px,-28px);opacity:1}19%,100%{transform:translate(-24px,-28px);opacity:0}}
+.shrink{transform-box:fill-box;transform-origin:center;animation:shrink var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes shrink{0%,5%{transform:scale(1)}18%,100%{transform:scale(.35)}}
+.spin{transform-box:view-box;transform-origin:160px 94px;animation:spin var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes spin{0%{transform:rotate(0)}25%,100%{transform:rotate(540deg)}}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow var(--d) ease-out infinite;animation-delay:var(--dl)}
+@keyframes grow{0%,5%{transform:scaleX(.15)}20%,100%{transform:scaleX(1)}}
+.yarn{transform-box:view-box;transform-origin:172px 96px}
+.yb{transform:rotate(60deg)}
+.yf{transform:rotate(-60deg)}
+.swF{animation:swF var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes swF{0%,5%{transform:rotate(60deg)}18%,100%{transform:rotate(-60deg)}}
+.swB{animation:swB var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes swB{0%,5%{transform:rotate(-60deg)}18%,100%{transform:rotate(60deg)}}
+@keyframes pulse{from{opacity:.18}to{opacity:.55}}
+.anim.paused *,.anim.off *{animation-play-state:paused!important}
+.rows{background:var(--sage-l)}
+.trk{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+.sum{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.big{font-size:clamp(44px,7vw,60px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:999px;background:var(--sage-l);overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;background:var(--sage-d);border-radius:999px;transition:width .3s}
+.nx{font-weight:800;margin:12px 0}
+.sum h3{font-size:18px;margin:20px 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .btn{padding:0 14px;font-size:14px}
+.perso{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px}
+.stp{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.stp output{min-width:2ch;text-align:center;font-size:18px;font-weight:800}
+.fld{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;font-weight:700;margin:8px 0}
+.fld select,.fld input{font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
+.fld input{width:6.5em}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:8px 0}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lnk{background:none;border:0;color:var(--mut);font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+.sync{font-size:13px;color:var(--mut);margin-top:4px}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;font-weight:800;font-size:14px;color:var(--mut)}
+.bn{padding:0 16px 10px;font-size:13px;color:var(--mut)}
+.fold{width:100%;border:0;background:var(--card);color:var(--mut);cursor:pointer;font:inherit;text-align:left;min-height:48px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);cursor:pointer;min-height:56px}
+.row input{width:26px;height:26px;margin:0;accent-color:var(--sage-d);cursor:pointer}
+.rn{font-weight:800}
+.tg{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;margin-left:8px;white-space:nowrap}
+.tg.a{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red-d)}
+.tg.s{background:var(--sage-l);color:var(--sage-d)}
+.cd{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-left:8px;border:1.5px solid var(--cream-d)}
+.cd.n{background:var(--navy);border-color:var(--navy)}
+.cd.c{background:var(--cream)}
+.cd.r{background:var(--red);border-color:var(--red)}
+.st{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ins{grid-column:2/4;font-size:13px;color:var(--mut)}
+.row.done .rn{color:var(--mut);text-decoration:line-through}
+.row.next{background:color-mix(in srgb,var(--sage) 30%,transparent)}
+.more{width:100%}
+.end{background:var(--sage-d);color:var(--card);border-radius:18px;padding:18px 20px;font-weight:700}
+.end ol{margin:8px 0 0;padding-left:20px;font-weight:600}
+.foot{background:var(--sage);font-size:15px}
+@media(max-width:820px){.trk{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+@media(max-width:720px){.card{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.dot::after,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in">
+  <p style="margin:0 0 14px"><a href="../../" style="font-size:14px;text-decoration:none" data-track="back-from-tricot">← Portfolio de Cristina Gricianii</a></p>
+  <div class="top"><h1 id="ttl">Mes patrons tricot</h1><nav class="pick" id="pick" aria-label="Mes patrons"></nav></div>
+  <p class="sub" id="sub"></p>
+  <div id="hero"></div>
+  <ul class="specs" id="specs"></ul>
+  <p id="vidp" style="margin-top:12px" hidden><a id="vid" href="#" target="_blank" rel="noopener"></a></p>
+</div></header>
+<main>
+<section class="band" aria-labelledby="hg"><div class="in">
+  <div class="gh">
+    <div><h2 id="hg">Les nouveaux gestes</h2><p class="mut">Touche une animation pour la mettre en pause, touche encore pour la relancer.</p></div>
+    <div class="nav"><button class="btn" id="prev" aria-label="Geste précédent">&#8249;</button><span class="cnt" id="cnt"></span><button class="btn" id="next" aria-label="Geste suivant">&#8250;</button></div>
+  </div>
+  <div class="track" id="track" tabindex="0" aria-label="Gestes"></div>
+  <div class="dots" id="dots"></div>
+</div></section>
+<section class="band rows" aria-labelledby="hr"><div class="in">
+  <h2 id="hr">Mes rangs</h2>
+  <p class="mut" id="rowsub"></p>
+  <div class="trk"><aside class="sum" id="sum"></aside><div id="list"></div></div>
+</div></section>
+</main>
+<footer class="band foot"><div class="in"><p id="docp"><a id="doc" href="#">Ouvrir le patron complet</a></p><p id="credit"></p><p>Une appli de <a href="../../">Cristina Gricianii</a>. Ta progression est enregistrée sur cet appareil.</p></div></footer>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- drawing helpers (viewBox 320 x 200) ---------- */
+const W = s => `<svg viewBox="0 0 320 200" style="--d:8s" aria-hidden="true">${s}</svg>`;
+const frames = fs => fs.map((f, i) => `<g class="fr" style="--dl:${i * 2}s">${f}</g>`).join('');
+const cap = t => { const w = Math.min(312, Math.round(t.length * 7 + 30)); return `<g class="cap"><rect x="${160 - w / 2}" y="164" width="${w}" height="30" rx="15"/><text x="160" y="184">${esc(t)}</text></g>`; };
+const nL = (tip = 150, y = 60) => `<path class="wd" d="M-30 ${y - 5}H${tip - 16}L${tip} ${y}L${tip - 16} ${y + 5}H-30Z"/>`;
+const nR = (tip = 170, y = 60) => `<path class="wd" d="M350 ${y - 5}H${tip + 16}L${tip} ${y}L${tip + 16} ${y + 5}H350Z"/>`;
+const lp = x => `<path class="lp" d="M${x - 7} 98C${x - 9} 76 ${x - 9} 51 ${x} 51C${x + 9} 51 ${x + 9} 76 ${x + 7} 98"/>`;
+const tw = x => `<path class="lp" d="M${x + 6} 98C${x - 8} 82 ${x - 9} 51 ${x} 51C${x + 9} 51 ${x + 8} 82 ${x - 6} 98"/>`;
+const Vs = (x, y, s = 1, c = 'rd') => `<g transform="translate(${x} ${y}) scale(${s})"><path class="${c}" d="M-1 9C-8 5-9-4-6-9C-3-4-1 2-1 9Z"/><path class="${c}" d="M1 9C8 5 9-4 6-9C3-4 1 2 1 9Z"/></g>`;
+const Bs = (x, y, s = 1, c = 'rd') => `<rect class="${c}" x="${x - 8 * s}" y="${y - 4.5 * s}" width="${16 * s}" height="${9 * s}" rx="${4.5 * s}"/>`;
+const arr = (d, x, y, a) => { const p = t => `${(x - 9 * Math.cos(t)).toFixed(1)} ${(y - 9 * Math.sin(t)).toFixed(1)}`; return `<path class="ar" d="${d}"/><path class="ar" d="M${p(a - .5)}L${x} ${y}L${p(a + .5)}"/>`; };
+const pop = s => `<g class="pop">${s}</g>`;
+const LC = [32, 56, 80, 104, 128], RC = [192, 216, 240, 264, 288];
+const fabric = (cols = [...LC, ...RC]) => { let s = ''; [114, 132, 150].forEach((y, r) => cols.forEach((x, c) => { s += (r + c) % 2 ? Bs(x, y, 1, 'fb') : Vs(x, y, 1, 'fb'); })); return s; };
+const bar = 'M135 98Q160 108 185 98';
+const rightG = (extra = '') => nR() + RC.map(lp).join('') + extra;
+const liftArrow = arr('M118 140C110 122 116 92 132 76', 132, 76, Math.atan2(-16, 16));
+
+/* slipper scenes: navy / cream loops, stockinette fabric in stripes, simple drawn hands */
+const NY = 64;
+const loopD = (x, y = NY) => `M${x - 7} ${y + 36}C${x - 9} ${y + 14} ${x - 9} ${y - 9} ${x} ${y - 9}C${x + 9} ${y - 9} ${x + 9} ${y + 14} ${x + 7} ${y + 36}`;
+const lpk = (x, col = 'n', y = NY) => col === 'c' ? `<path class="lo" d="${loopD(x, y)}"/><path class="lc" d="${loopD(x, y)}"/>` : col === 'r' ? `<path class="lp" d="${loopD(x, y)}"/>` : `<path class="ln" d="${loopD(x, y)}"/>`;
+const sV = (x, y, col) => Vs(x, y, .9, col === 'c' ? 'cr' : col === 'r' ? 'rd' : 'nv');
+const stFab = (cols, rows) => rows.map((col, r) => cols.map(x => sV(x, 116 + r * 15, col)).join('')).join('');
+/* a hand gripping a needle at (x,y): fingers wrap over the needle, thumb runs toward the tip. flip = right hand */
+const hand = (x, y, flip = false, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${flip ? -1 : 1} 1)">
+  <path class="hd" d="M-44 2C-50 26-36 46-12 46C8 46 16 30 12 6Z"/>
+  <rect class="hd" x="-42" y="-13" width="12" height="27" rx="6"/><rect class="hd" x="-30" y="-15" width="12" height="29" rx="6"/>
+  <rect class="hd" x="-18" y="-14" width="12" height="28" rx="6"/><rect class="hd" x="-6" y="-11" width="11" height="23" rx="5.5"/>
+  <rect class="hd" x="2" y="-6" width="34" height="13" rx="6.5" transform="rotate(-6 2 0)"/></g>`;
+/* an open hand with the thumb up, holding the yarn */
+const thumbHand = (x, y) => `<g transform="translate(${x} ${y})"><path class="hd" d="M-34 -6C-40 22-24 42 0 42C20 42 30 26 26 -2C22 -14-26 -18-34 -6Z"/>
+  <path class="hd" d="M-34 -2C-44 -2-46 10-38 14M-30 10C-42 12-42 24-32 26M-26 24C-36 28-32 38-22 36" fill="none"/>
+  <rect class="hd" x="6" y="-50" width="14" height="50" rx="7" transform="rotate(18 13 0)"/></g>`;
+const needleTN = (x1, y1, x2, y2) => `<path class="tn" d="M${x1} ${y1}L${x2} ${y2}"/>`;
+const baseHands = (lt = 150, rt = 170) => nL(lt, NY) + nR(rt, NY);
+const navyFab = stFab([84, 106, 128, 150, 172, 194, 216, 238], ['n', 'c', 'c']);
+
+const ANIM = {
+  read: () => {
+    const cols = [52, 104, 156, 208, 260];
+    let base = `<path class="wd" d="M-30 37H284L304 44L284 51H-30Z"/>`;
+    cols.forEach((x, c) => { base += c % 2 ? Bs(x, 84, 2) : Vs(x, 84, 2); base += c % 2 ? Vs(x, 126, 1.6, 'fb') : Bs(x, 126, 1.6, 'fb'); });
+    const tag = (x, t) => pop(`<rect class="tagp" x="${x - 40}" y="114" width="80" height="28" rx="14"/><text class="tagt" x="${x}" y="133">${t}</text>`);
+    return W(base + frames([
+      `<circle class="ring" cx="260" cy="84" r="26"/>` + cap('Un V : maille endroit de ce côté'),
+      `<circle class="ring" cx="260" cy="84" r="26"/>` + tag(260, 'envers') + cap("Donc tu la tricotes à l'envers"),
+      `<circle class="ring" cx="208" cy="84" r="26"/>` + cap('Une bosse : maille envers'),
+      `<circle class="ring" cx="208" cy="84" r="26"/>` + tag(208, 'endroit') + cap("Donc tu la tricotes à l'endroit")
+    ]));
+  },
+  riz: () => {
+    const base = `<text class="lab" x="306" y="34" text-anchor="end">derrière</text><text class="lab" x="306" y="150" text-anchor="end">devant, côté toi</text>` + nL(150, 96) + nR(170, 96);
+    const yarn = c => `<g class="yarn ${c}"><path class="yn" d="M172 96L118 96"/><circle class="rd" cx="112" cy="96" r="10"/></g>`;
+    const s1 = Vs(30, 40, 1.3), s2 = Bs(60, 40, 1.3);
+    return W(base + frames([
+      yarn('yb') + pop(s1) + cap('Fil derrière : 1 maille endroit'),
+      yarn('swF') + s1 + arr('M160 70V120', 160, 120, Math.PI / 2) + cap('Passe le fil devant, entre les pointes'),
+      yarn('yf') + s1 + pop(s2) + cap('Fil devant : 1 maille envers'),
+      yarn('swB') + s1 + s2 + arr('M160 122V72', 160, 72, -Math.PI / 2) + cap('Repasse-le derrière, entre les pointes')
+    ]));
+  },
+  augE: () => W(fabric() + nL() + LC.map(lp).join('') + frames([
+    rightG() + `<path class="hl" d="${bar}"/><path class="lp" d="${bar}"/>` + cap('Repère le fil entre deux mailles'),
+    rightG() + `<g class="lift">${lp(141)}</g>` + liftArrow + cap("Soulève-le, de l'avant vers l'arrière"),
+    rightG() + lp(141) + `<path class="hl" d="M148 98C150 76 150 58 141 51"/>` + arr('M178 78Q166 88 153 80', 153, 80, Math.atan2(-8, -13)) + cap('Pique dans le brin arrière'),
+    rightG(pop(tw(178))) + cap('Tricote-la : maille torse, sans trou')
+  ])),
+  augP: () => {
+    const yarn = `<path class="yn" d="M196 62C204 100 226 132 252 158"/>`;
+    return W(fabric() + nL() + LC.map(lp).join('') + frames([
+      rightG() + yarn + `<path class="hl" d="${bar}"/><path class="lp" d="${bar}"/>` + cap('Fil devant, repère le fil du milieu'),
+      rightG() + yarn + `<g class="lift">${lp(141)}</g>` + liftArrow + cap("Soulève-le, de l'arrière vers l'avant"),
+      rightG() + lp(141) + yarn + arr('M178 70Q164 62 150 70', 150, 70, Math.atan2(8, -14)) + cap("Tricote-la à l'envers, normalement"),
+      rightG(pop(tw(178) + Bs(178, 104))) + yarn + cap('Elle se tord toute seule : sans trou')
+    ]));
+  },
+  rab: () => {
+    const L = [24, 48, 72, 96, 120];
+    const base = fabric([...L, ...RC]) + nL(140) + L.map(lp).join('') + nR(160);
+    const link = x => `<ellipse class="ch" cx="${x}" cy="104" rx="11" ry="6"/>`;
+    return W(base + frames([
+      lp(196) + pop(lp(172)) + cap('Tricote 2 mailles'),
+      lp(172) + `<g class="over">${lp(196)}</g>` + arr('M202 42C196 26 180 24 172 36', 172, 36, Math.atan2(12, -8)) + cap('Passe la 1re par-dessus la 2e'),
+      lp(172) + pop(link(196)) + cap('Lâche-la : 1 maille rabattue'),
+      link(196) + lp(196) + pop(lp(172)) + cap('Tricote la suivante, et recommence')
+    ]));
+  },
+
+  /* ----- slipper gestures, with hands ----- */
+  dpn: () => {
+    const A = [96, 46], B = [224, 46], C = [160, 146];
+    const needle = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l; return `<path class="wd" d="M${p[0] - ux * 16} ${p[1] - uy * 16}L${q[0] + ux * 16} ${q[1] + uy * 16}" stroke-width="9" stroke="var(--wood-d)" stroke-linecap="round"/><path d="M${p[0] - ux * 16} ${p[1] - uy * 16}L${q[0] + ux * 16} ${q[1] + uy * 16}" stroke="var(--wood)" stroke-width="6" stroke-linecap="round"/>`; };
+    const loops = (p, q, out) => [.3, .5, .7].map(t => { const x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t, a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; return `<ellipse class="ln" cx="${x + out[0]}" cy="${y + out[1]}" rx="5" ry="9" stroke-width="4" transform="rotate(${a} ${x + out[0]} ${y + out[1]})"/>`; }).join('');
+    const tri = needle(A, B) + needle(B, C) + needle(C, A);
+    const lAB = loops(A, B, [0, -3]), lBC = loops(B, C, [3, 2]), lCA = loops(C, A, [-3, 2]);
+    const fourth = `<path class="wd" d="M300 196L234 70" stroke-width="9" stroke="var(--wood-d)" stroke-linecap="round"/><path d="M300 196L234 70" stroke="var(--wood)" stroke-width="6" stroke-linecap="round"/>` + hand(282, 160, true, -62);
+    const leftH = hand(66, 104, false, 58);
+    return W(tri + leftH + frames([
+      pop(lAB + lBC + lCA) + cap('Répartis les mailles sur 3 aiguilles'),
+      lAB + lBC + lCA + `<circle class="ring" cx="${A[0]}" cy="${A[1]}" r="20"/>` + cap('Ferme le rond sans vriller le montage'),
+      lAB + lBC + lCA + `<g class="slideU">${fourth}</g>` + cap('Tricote avec la 4e aiguille'),
+      lBC + lCA + `<path class="hl" d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/>` + fourth + cap("L'aiguille vide devient la suivante")
+    ]));
+  },
+  color: () => {
+    const base = navyFab + baseHands() + hand(36, NY) + hand(284, NY, true) + [84, 106, 128].map(x => lpk(x, 'n')).join('');
+    const navyY = `<path class="ynv" d="M194 96C190 126 204 146 214 160"/>`;
+    const creamY = `<path class="lo" d="M190 96C206 120 236 132 262 150"/><path class="lc" d="M190 96C206 120 236 132 262 150"/>`;
+    return W(base + frames([
+      [192, 214, 236].map(x => lpk(x, 'n')).join('') + navyY + cap('Fin du tour : laisse pendre la marine'),
+      [214, 236].map(x => lpk(x, 'n')).join('') + pop(lpk(192, 'c')) + creamY + cap('Prends la crème et tricote le tour'),
+      [214, 236].map(x => lpk(x, 'n')).join('') + lpk(192, 'c') + creamY + `<path class="ych" d="M200 100C196 120 198 140 204 160"/>` + cap('Ne coupe pas : la marine attend dedans'),
+      [214, 236].map(x => lpk(x, 'n')).join('') + lpk(192, 'c') + creamY + `<circle class="ring" cx="128" cy="${NY + 10}" r="20"/>` + cap('2e tour : glisse la 1re maille')
+    ]));
+  },
+  bcast: () => {
+    const needle = nR(150, 70) + [200, 222, 244].map(x => lpk(x, 'n', 70)).join('') + hand(284, 70, true);
+    const yarnT = `<path class="ynv" d="M196 104C176 120 136 112 118 74"/><ellipse class="ln" cx="113" cy="66" rx="10" ry="7" stroke-width="4"/>`;
+    const thumb = thumbHand(96, 108);
+    return W(stFab([170, 192, 214, 236, 258], ['n', 'c', 'c']) + frames([
+      needle + thumb + yarnT + cap('Enroule le fil autour du pouce'),
+      `<g class="slideL">${needle}</g>` + thumb + yarnT + cap("Glisse l'aiguille sous le fil du pouce"),
+      nR(112, 70) + [162, 184, 206].map(x => lpk(x, 'n', 70)).join('') + pop(lpk(140, 'n', 70)) + hand(250, 70, true) + `<g class="away">${thumb}</g>` + cap('Retire le pouce, serre : 1 maille'),
+      needle + pop(lpk(156, 'n', 70) + lpk(176, 'n', 70)) + cap('Recommence pour avoir 3 mailles')
+    ]));
+  },
+  k2tog: () => {
+    const base = navyFab + nL(150, NY) + hand(36, NY);
+    const lft = [84, 106].map(x => lpk(x, 'n')).join(''), two = [124, 142].map(x => lpk(x, 'n')).join('');
+    const right = (extra = '') => nR(170, NY) + [192, 214, 236].map(x => lpk(x, 'n')).join('') + extra + hand(284, NY, true);
+    return W(base + frames([
+      lft + two + `<path class="hl" d="M122 92H144"/><g class="slideL">${right()}</g>` + cap('Pique dans 2 mailles à la fois'),
+      lft + two + `<g transform="translate(-38 0)">${right(`<ellipse class="ln" cx="174" cy="${NY}" rx="6" ry="11" stroke-width="4"/>`)}</g>` + cap("Enroule le fil comme pour 1 endroit"),
+      lft + right(pop(lpk(178, 'n'))) + cap('Ramène la boucle, lâche les 2 mailles'),
+      lft + right(lpk(178, 'n')) + `<circle class="ring" cx="128" cy="116" r="17"/>` + cap('1 maille au lieu de 2')
+    ]));
+  },
+  close: () => {
+    const ring = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2, x = 160 + Math.cos(a) * 44, y = 84 + Math.sin(a) * 44; return `<ellipse class="ln" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6" ry="9" stroke-width="4" transform="rotate(${(a * 180 / Math.PI + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('');
+    const thread = `<circle cx="160" cy="84" r="44" fill="none" stroke="var(--cream-d)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+    const strip = (x, w) => { let s = `<rect x="${x}" y="40" width="${w}" height="104" rx="6" fill="var(--cream)" stroke="var(--cream-d)"/>`; for (let y = 52; y < 140; y += 24) s += `<rect x="${x}" y="${y}" width="${w}" height="8" fill="var(--navy)"/>`; return s; };
+    const seam = [56, 76, 96, 116, 132].map((y, i) => `<path class="ynv" d="M152 ${y}L168 ${y + 6}" stroke-width="3"/>`).join('');
+    return W(frames([
+      ring + thread + needleTN(214, 70, 250, 34) + hand(262, 40, true, 40) + cap('Passe le fil dans les mailles du montage'),
+      `<g class="shrink">${ring + thread}</g>` + cap('Serre fort : la pointe se ferme'),
+      strip(70, 180) + `<path d="M160 36V148" stroke="var(--sage-d)" stroke-width="2.5" stroke-dasharray="6 6"/>` + arr('M104 30Q132 14 154 26', 154, 26, Math.atan2(12, 22)) + arr('M216 30Q188 14 166 26', 166, 26, Math.atan2(12, -22)) + cap('Plie le talon en deux, endroit dehors'),
+      strip(96, 56) + strip(168, 56) + pop(seam) + needleTN(176, 140, 206, 112) + hand(226, 104, true, -30) + cap('Couds bord à bord, rang par rang')
+    ]));
+  },
+  icord: () => {
+    const edge = stFab([84, 106, 128, 150, 172, 194, 216, 238], ['c', 'n', 'n']);
+    const rimY = 106;
+    const base = edge + `<path d="M70 ${rimY}H252" stroke="var(--cream-d)" stroke-width="3"/>` + baseHands() + hand(36, NY) + hand(284, NY, true);
+    const three = [106, 124, 142].map(x => lpk(x, 'n')).join('');
+    return W(base + frames([
+      pop(three) + cap('Monte 3 mailles en marine'),
+      three + pop(lpk(84, 'n')) + `<circle class="ring" cx="84" cy="${rimY + 6}" r="13"/>` + cap('Relève 1 maille sur le bord'),
+      three + [192, 214].map(x => pop(lpk(x, 'n'))).join('') + arr('M150 38Q170 26 188 38', 188, 38, Math.atan2(12, 18)) + cap('Tricote 2 m., puis 2 ensemble torse'),
+      three + `<rect class="grow nv" x="70" y="${rimY - 7}" width="150" height="14" rx="7"/>` + cap('Remets 3 m. à gauche, recommence')
+    ]));
+  },
+  /* ----- flat-knit slipper gestures ----- */
+  colorFlat: () => {
+    const base = stFab([84, 106, 128, 150, 172, 194, 216, 238], ['c', 'c', 'n']) + baseHands() + hand(36, NY) + hand(284, NY, true) + [84, 106, 128].map(x => lpk(x, 'c')).join('');
+    const creamY = `<path class="lo" d="M194 96C190 126 204 146 214 160"/><path class="lc" d="M194 96C190 126 204 146 214 160"/>`;
+    const navyY = `<path class="ynv" d="M190 96C206 120 236 132 262 150"/>`;
+    const rest = [214, 236].map(x => lpk(x, 'c')).join('');
+    return W(base + frames([
+      [192, 214, 236].map(x => lpk(x, 'c')).join('') + creamY + cap('Fin de la rayure : laisse pendre la crème'),
+      rest + pop(lpk(192, 'n')) + navyY + cap('Au rang endroit suivant, prends le marine'),
+      rest + lpk(192, 'n') + navyY + `<path class="ych" d="M66 112V162" style="stroke:var(--cream-d)"/>` + cap('Ne coupe pas : la crème attend sur le bord'),
+      rest + lpk(192, 'n') + navyY + `<circle class="ring" cx="66" cy="138" r="22"/>` + cap('Ce fil sera caché dans la couture')
+    ]));
+  },
+  pickup: () => {
+    const rimY = 106;
+    const base = stFab([84, 106, 128, 150, 172, 194, 216, 238], ['c', 'n', 'n']) + `<path d="M70 ${rimY}H252" stroke="var(--cream-d)" stroke-width="3"/>` + nR(150, NY) + hand(284, NY, true);
+    const got = xs => xs.map(x => lpk(x, 'c')).join('');
+    const yarn = `<path class="lo" d="M150 112C170 122 196 116 214 100"/><path class="lc" d="M150 112C170 122 196 116 214 100"/>`;
+    return W(base + frames([
+      `<circle class="ring" cx="150" cy="${rimY + 6}" r="13"/>` + arr('M150 74V98', 150, 98, Math.PI / 2) + cap('Pique dans le bord, d’avant en arrière'),
+      `<circle class="ring" cx="150" cy="${rimY + 6}" r="13"/>` + yarn + cap('Enroule le fil comme pour 1 endroit'),
+      pop(got([172])) + cap('Ramène la boucle : 1 maille'),
+      got([172]) + pop(got([194, 216])) + cap('Recommence tout le long du bord')
+    ]));
+  },
+  ssk: () => {
+    const base = navyFab + nL(150, NY) + hand(36, NY) + [84, 106].map(x => lpk(x, 'n')).join('');
+    const right = (extra = '') => nR(170, NY) + [214, 236].map(x => lpk(x, 'n')).join('') + extra + hand(284, NY, true);
+    return W(base + frames([
+      lpk(124, 'n') + lpk(142, 'n') + `<path class="hl" d="M136 92H148"/>` + right() + cap('Glisse 1 maille comme pour l’endroit'),
+      lpk(124, 'n') + right(pop(lpk(192, 'n'))) + cap('Glisse la suivante de la même façon'),
+      right(lpk(192, 'n') + pop(lpk(178, 'n'))) + arr('M184 40Q160 24 140 40', 140, 40, Math.atan2(16, -20)) + cap('Remets-les à gauche, pique par derrière'),
+      right(pop(lpk(192, 'n'))) + `<circle class="ring" cx="128" cy="116" r="17"/>` + cap('Tricote-les ensemble : 1 maille')
+    ]));
+  },
+  mattress: () => {
+    const side = x => { let s = `<rect x="${x}" y="28" width="92" height="124" rx="6" fill="var(--cream)" stroke="var(--cream-d)"/>`; for (let y = 40; y < 148; y += 30) s += `<rect x="${x}" y="${y}" width="92" height="12" fill="var(--navy)"/>`; return s; };
+    const open = side(62) + side(166);
+    const thread = `<path class="yn" d="M158 44L170 56L158 68L170 80L158 92L170 104" stroke-width="3"/>`;
+    return W(frames([
+      open + cap('Endroit face à toi, bords côte à côte'),
+      open + `<circle class="ring" cx="150" cy="56" r="11"/>` + needleTN(150, 56, 206, 20) + cap('Passe sous 1 barrette d’un côté'),
+      open + `<circle class="ring" cx="174" cy="68" r="11"/>` + thread + needleTN(174, 68, 230, 32) + cap('Puis sous celle d’en face, et ainsi de suite'),
+      side(70) + side(158) + pop(`<path d="M160 30V150" stroke="var(--cream-d)" stroke-width="2"/>`) + cap('Tire tous les 5 cm : la couture disparaît')
+    ]));
+  },
+  icordR: () => {
+    const rimY = 106;
+    const base = stFab([84, 106, 128, 150, 172, 194, 216, 238], ['c', 'n', 'c']) + `<path d="M70 ${rimY}H252" stroke="var(--cream-d)" stroke-width="3"/>` + baseHands() + hand(36, NY) + hand(284, NY, true);
+    const three = [106, 124, 142].map(x => lpk(x, 'r')).join('');
+    return W(base + frames([
+      pop(three) + cap('Monte 3 mailles en rouge'),
+      three + pop(lpk(84, 'r')) + `<circle class="ring" cx="84" cy="${rimY + 6}" r="13"/>` + cap('Relève 1 maille sur le bord'),
+      three + [192, 214].map(x => pop(lpk(x, 'r'))).join('') + arr('M150 38Q170 26 188 38', 188, 38, Math.atan2(12, 18)) + cap('Tricote 2 m., puis 2 ensemble torse'),
+      three + `<rect class="grow rd" x="70" y="${rimY - 7}" width="150" height="14" rx="7"/>` + cap('Remets les mailles à gauche, recommence')
+    ]));
+  },
+  felt: () => {
+    const mach = `<rect class="mc" x="94" y="16" width="132" height="146" rx="14"/><circle cx="160" cy="94" r="50" fill="var(--sage-l)" stroke="var(--line)" stroke-width="6"/><rect x="104" y="24" width="40" height="8" rx="4" fill="var(--line)"/><circle cx="210" cy="28" r="5" fill="var(--line)"/>`;
+    const mini = (s, extra = '') => `<g transform="translate(160 96) scale(${s}) translate(-330 -232)">${slipShape('ms' + String(s).replace('.', ''))}</g>${extra}`;
+    return W(frames([
+      mach + mini(.2) + cap('Lave à 40 °C, avec une serviette'),
+      mach + `<g class="spin">${mini(.2)}</g>` + cap('Essorage normal, sans prélavage'),
+      mach + pop(mini(.15)) + cap('Le chausson rétrécit et s’épaissit'),
+      `<rect x="40" y="92" width="240" height="44" rx="10" fill="var(--cream)" stroke="var(--cream-d)"/>` + mini(.22).replace('translate(160 96)', 'translate(160 92)') + hand(70, 98, false, 20) + hand(250, 98, true, -20) + cap('Mets-le en forme encore humide')
+    ]));
+  }
+};
+
+/* ---------- hero pictures ---------- */
+const heroScarf = () => `<svg class="pic" viewBox="0 0 800 320" role="img" aria-label="Écharpe triangulaire rouge au point de riz, 116 cm de large et 45 cm de haut">
+<defs><pattern id="sd" width="18" height="14" patternUnits="userSpaceOnUse"><ellipse cx="4.5" cy="3.5" rx="3.2" ry="2" fill="var(--red-d)" opacity=".5"/><ellipse cx="13.5" cy="10.5" rx="3.2" ry="2" fill="var(--red-d)" opacity=".5"/></pattern></defs>
+<path d="M104 52H724L414 302Z" fill="var(--sage-d)" opacity=".2"/>
+<path d="M90 40H710L400 290Z" fill="var(--red)"/>
+<path d="M90 40H710L400 290Z" fill="url(#sd)"/>
+<path d="M92 41H708" stroke="var(--red-d)" stroke-width="6" stroke-dasharray="10 6"/>
+<path d="M90 16H710M90 7V25M710 7V25M60 40V290M51 40H69M51 290H69" stroke="var(--ink)" stroke-width="2" fill="none" opacity=".6"/>
+<rect x="335" y="0" width="130" height="34" rx="17" fill="var(--sage)"/><text x="400" y="27" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="30" fill="var(--ink)">116 cm</text>
+<rect x="8" y="148" width="104" height="38" rx="19" fill="var(--sage)"/><text x="60" y="177" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="30" fill="var(--ink)">45 cm</text>
+<path d="M648 266C560 304 470 306 404 291" stroke="var(--red-d)" stroke-width="3" fill="none"/>
+<path d="M664 214L768 128M698 206L786 152" stroke="var(--wood-d)" stroke-width="8" stroke-linecap="round"/>
+<path d="M664 214L768 128M698 206L786 152" stroke="var(--wood)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="690" cy="238" r="44" fill="var(--red-d)"/>
+<path d="M652 222Q690 198 728 226M648 246Q690 222 733 252M660 270Q692 252 724 274M676 198Q712 214 716 270" stroke="var(--red)" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>`;
+/* a felted striped slipper seen from the side: navy toe, cream with navy stripes, navy i-cord round the opening */
+const SL = 'M150 280C112 280 96 252 112 228C126 206 170 192 230 186C270 182 305 186 330 194C380 214 450 214 505 182C528 172 548 190 550 222C552 256 540 280 510 282Z';
+const OPEN = 'M330 194C380 214 450 214 505 182';
+function slipShape(id) {
+  let st = ''; for (let x = 222; x < 560; x += 34) st += `<rect x="${x}" y="150" width="12" height="140" fill="var(--navy)"/>`;
+  return `<defs><clipPath id="${id}"><path d="${SL}"/></clipPath></defs><g clip-path="url(#${id})"><rect x="90" y="150" width="470" height="140" fill="var(--cream)"/>${st}<rect x="90" y="150" width="128" height="140" fill="var(--navy)"/></g><path d="${SL}" fill="none" stroke="var(--navy-d)" stroke-width="3"/><path d="${OPEN}" fill="none" stroke="var(--navy)" stroke-width="13" stroke-linecap="round"/>`;
+}
+const heroSlip = () => `<svg class="pic" viewBox="110 112 690 204" role="img" aria-label="Une paire de chaussons feutrés rayés bleu marine et crème, pointe marine et bordure marine autour de l'ouverture">
+<ellipse cx="420" cy="292" rx="330" ry="16" fill="var(--sage-d)" opacity=".18"/>
+<g transform="translate(250 -26) scale(.94)">${slipShape('h1')}</g>
+<g transform="translate(40 8)">${slipShape('h2')}</g>
+</svg>`;
+
+/* the flat-knit slipper: stripes across the foot, stripes round the heel, red sole and red i-cord */
+function slipShapeNN(id) {
+  let s = '';
+  for (let x = 236; x < 430; x += 30) s += `<rect x="${x}" y="150" width="14" height="140" fill="var(--navy)"/>`;
+  for (let y = 198; y < 262; y += 22) s += `<rect x="430" y="${y}" width="140" height="10" fill="var(--navy)"/>`;
+  return `<defs><clipPath id="${id}"><path d="${SL}"/></clipPath></defs><g clip-path="url(#${id})"><rect x="90" y="150" width="470" height="140" fill="var(--cream)"/>${s}<rect x="90" y="258" width="470" height="34" fill="var(--red)"/></g><path d="${SL}" fill="none" stroke="var(--navy-d)" stroke-width="3"/><path d="${OPEN}" fill="none" stroke="var(--red)" stroke-width="13" stroke-linecap="round"/>`;
+}
+const heroNN = () => `<svg class="pic" viewBox="110 112 690 204" role="img" aria-label="Une paire de chaussons feutrés : rayures crème et marine, semelle et bordure rouges">
+<ellipse cx="420" cy="292" rx="330" ry="16" fill="var(--sage-d)" opacity=".18"/>
+<g transform="translate(250 -26) scale(.94)">${slipShapeNN('n1')}</g>
+<g transform="translate(40 8)">${slipShapeNN('n2')}</g>
+</svg>`;
+
+/* ---------- patterns: each one keeps the same structure ---------- */
+const SIZES = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47];
+const PATTERNS = [{
+  id: 'echarpe-rouge', kind: 'scarf',
+  title: 'Écharpe triangulaire rouge',
+  sub: 'Un grand triangle au point de riz, monté depuis la pointe, de la taille du kit With Me.',
+  specs: ['116 × 45 cm', 'Point de riz', 'Lang Yarns Merino 120, 4 pelotes', 'Aiguilles 4 mm, 5 mm pour rabattre'],
+  doc: '', credit: '',
+  hero: heroScarf,
+  rowsub: 'Coche chaque rang terminé. Le nombre de mailles indiqué est celui que tu dois avoir à la fin du rang.',
+  gestures: [
+    { t: 'Lire tes mailles', a: 'read', txt: 'Regarde la maille juste sous la pointe de l’aiguille gauche. Un V est une maille endroit, une bosse une maille envers. Au point de riz, tu fais toujours l’inverse de ce que tu vois.', keys: ['V → envers', 'bosse → endroit'], v: 'https://www.youtube.com/watch?v=CHfY45xrjzc' },
+    { t: 'Le point de riz', a: 'riz', txt: 'Alterne 1 maille endroit et 1 maille envers. Entre deux mailles, fais passer le fil entre les deux pointes : derrière pour l’endroit, devant pour l’envers.', keys: ['fil entre les pointes', 'compte tes mailles'], v: 'https://www.youtube.com/watch?v=_RqPkAcHlgo' },
+    { t: 'Augmentation à l’endroit', a: 'augE', txt: 'Avec l’aiguille gauche, soulève le fil qui relie deux mailles, de l’avant vers l’arrière. Tricote-le à l’endroit en piquant dans le brin arrière : il se tord, sans trou.', keys: ['avant → arrière', 'brin arrière'], v: 'https://www.youtube.com/watch?v=rPX3Z0nlbpg' },
+    { t: 'Augmentation à l’envers', a: 'augP', txt: 'Fil devant, soulève le fil qui relie deux mailles, de l’arrière vers l’avant. Tricote-le à l’envers, normalement : il se tord tout seul. La nouvelle maille est toujours l’inverse de sa voisine de riz.', keys: ['arrière → avant', 'inverse de la voisine'], v: 'https://www.youtube.com/watch?v=2QLhsVz-pcM' },
+    { t: 'Rabattre', a: 'rab', txt: 'Tricote 2 mailles en suivant le riz, puis passe la première par-dessus la seconde. Tricote la suivante, passe la précédente par-dessus, et ainsi de suite. Garde l’aiguille 5 mm à droite pour un bord souple.', keys: ['1 par-dessus 1', 'aiguille 5 mm'], v: 'https://www.youtube.com/watch?v=AoklrxSBgzI' }
+  ],
+  trk: {
+    start: 3, inc: 2, target: 279, rh: { a: 3, s: 1 },
+    hint: 'Repère : à 10 cm de haut, vise 25 cm de large.',
+    end: 'Arrivée à 279 mailles, environ 116 cm de large : rabats toutes les mailles en suivant le riz, très souplement (geste 5).',
+    first: ['1 end, 1 env, 1 end', '1 end, aug end, 1 env, aug end, 1 end', '1 end, aug env, 1 end, 1 env, 1 end, aug env, 1 end', '1 end, aug end, (1 env, 1 end) ×2, 1 env, aug end, 1 end', '1 end, (1 end, 1 env) ×3, 1 end, 1 end', '1 end, aug env, (1 end, 1 env) ×3, 1 end, aug env, 1 end', '1 end, aug end, (1 env, 1 end) ×4, 1 env, aug end, 1 end', '1 end, aug env, (1 end, 1 env) ×5, 1 end, aug env, 1 end', '1 end, (1 env, 1 end) ×6, 1 env, 1 end']
+  }
+}, {
+  id: 'chaussons-nourish-nestle', kind: 'flat',
+  title: 'Chaussons marins rayés',
+  sub: 'Le patron gratuit Striped Sailor Slippers de Nourish and Nestle, en version débutante : talon, dessus et semelle tricotés à plat d’un seul tenant, cousus, bordés d’un i-cord, puis rétrécis en machine.',
+  specs: ['XS à XL (34 à 44)', 'Jersey rayé à plat, feutré', 'DROPS Snow, 6 pelotes', 'Aiguille circulaire 8 mm'],
+  doc: '', credit: 'D’après « Felted Slippers Knitting Pattern: Striped Sailor Slippers » de Nourish and Nestle, adapté pour un seul fil de DROPS Snow. Les vidéos d’Annie Germain montrent la même construction avec d’autres chiffres : suis ceux de cette page.',
+  hero: heroNN,
+  vid: 'https://www.youtube.com/watch?v=8O_1RYWGTKQ', vidT: 'Voir tout le montage en vidéo (Annie Germain, en anglais)',
+  rowsub: 'Choisis ta taille, puis coche chaque rang terminé. Le point de couleur indique le fil à utiliser ; le nombre de mailles est celui de la fin du rang.',
+  gestures: [
+    { t: 'Changer de couleur à plat', a: 'colorFlat', txt: 'Change toujours au début d’un rang endroit. Laisse pendre l’ancienne couleur sur le côté, sans couper, et tricote avec la nouvelle. Le fil qui attend remonte le long du bord et disparaîtra dans la couture.', keys: ['début de rang endroit', 'ne coupe pas'], v: 'https://www.youtube.com/watch?v=qqmj_er0lhQ' },
+    { t: 'Relever des mailles', a: 'pickup', txt: 'Pique l’aiguille droite dans le bord du tricot, d’avant en arrière, enroule le fil et ramène une boucle : c’est une maille. Le petit côté du talon fait 10 rangs pour 8 mailles : saute un rang de temps en temps.', keys: ['pique, enroule, ramène', '8 m. pour 10 rangs'], v: 'https://www.youtube.com/watch?v=aPybagPEmiE' },
+    { t: 'Monter des mailles en cours', a: 'bcast', txt: 'Au rang 1 du dessus, ajoute les mailles du milieu en boucles : enroule le fil autour de ton pouce, glisse l’aiguille droite sous le fil, retire le pouce et serre. C’est la version facile du montage tricoté du patron.', keys: ['pouce', 'serre sans étrangler'], v: 'https://www.youtube.com/watch?v=aCtVPjD1WlY' },
+    { t: 'Diminution ssk', a: 'ssk', txt: 'Au début des rangs de diminution : glisse 1 maille comme pour la tricoter à l’endroit, puis la suivante pareil. Remets-les sur l’aiguille gauche et tricote-les ensemble par le brin arrière. Elle penche à gauche.', keys: ['glisse, glisse', 'brin arrière'], v: 'https://www.youtube.com/watch?v=rGX-wx4KrGo' },
+    { t: '2 mailles ensemble', a: 'k2tog', txt: 'À la fin des rangs de diminution : pique dans les 2 mailles suivantes à la fois, comme pour une maille endroit, et tricote-les ensemble. Elle penche à droite.', keys: ['2 à la fois', '−1 maille'], v: 'https://www.youtube.com/watch?v=Spf3gKqpQi8' },
+    { t: 'Augmentation intercalaire', a: 'augE', txt: 'Aux rangs 3, 5 et 7 de la semelle : soulève le fil qui relie deux mailles et tricote-le par le brin arrière. Version facile : tricote 2 fois la même maille, devant puis derrière.', keys: ['fil entre 2 mailles', 'brin arrière'], v: 'https://www.youtube.com/watch?v=rPX3Z0nlbpg' },
+    { t: 'Couture invisible', a: 'mattress', txt: 'Endroit face à toi, pose les deux bords côte à côte. Passe l’aiguille sous la barrette entre la 1re et la 2e maille d’un bord, puis sous celle d’en face, et ainsi de suite. Tous les 5 cm, tire : la couture disparaît.', keys: ['1 barrette de chaque côté', 'tire tous les 5 cm'], v: 'https://www.youtube.com/watch?v=q3jlftoOHWc' },
+    { t: 'Bordure i-cord', a: 'icordR', txt: 'Monte 3 mailles en rouge au milieu du talon. Relève 1 maille sur le bord de l’ouverture, remets les 4 mailles à gauche, tricote 2 mailles, puis les 2 suivantes ensemble par le brin arrière. Recommence tout autour.', keys: ['3 mailles', '1 relevée à chaque fois'], v: 'https://www.youtube.com/watch?v=MOyt-frfLmM' },
+    { t: 'Feutrer en machine', a: 'felt', txt: 'Mets les deux chaussons dans un filet avec une petite serviette et un peu de savon sans enzymes : 40 °C, essorage normal, sans prélavage. Commence par un programme de 30 minutes à 1 heure, essaie-les, et relance si besoin. Mets-les en forme encore humides.', keys: ['40 °C', 'essaie entre 2 cycles'], v: 'https://www.youtube.com/watch?v=CV7BqqJtB1A' }
+  ],
+  trk: { defaults: { size: 2 } }
+}];
+
+/* ---------- state ---------- */
+let P = PATTERNS[0], T = P.trk, st, KEY, ref = null, dbNS = null, uid = null;
+let writing = false, pending = false, open = new Set(), showAll = false, perso = false, resetArm = false, note = '';
+let sync = 'Sauvegardé sur cet appareil';
+const fresh = () => P.kind !== 'scarf' ? { ...T.defaults, which: 0, done: [0, 0] } : { done: 0, segs: [{ from: 1, a: T.rh.a, s: T.rh.s }] };
+const clamp = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+function clean(v) {
+  if (P.kind === 'flat') return { size: clamp(v.size | 0, 0, 4, T.defaults.size), which: v.which === 1 ? 1 : 0, done: Array.isArray(v.done) ? [Math.max(0, v.done[0] | 0), Math.max(0, v.done[1] | 0)] : [0, 0] };
+  if (P.kind === 'slipper') {
+    const d = T.defaults;
+    return { size: SIZES.includes(+v.size) ? +v.size : d.size, foot: v.foot ? clamp(v.foot, 18, 33, 0) : 0, c: clamp(v.c | 0, 1, 9, d.c), n: clamp(v.n | 0, 1, 9, d.n), which: v.which === 1 ? 1 : 0, done: Array.isArray(v.done) ? [Math.max(0, v.done[0] | 0), Math.max(0, v.done[1] | 0)] : [0, 0] };
+  }
+  const segs = (Array.isArray(v.segs) ? v.segs : []).map(g => ({ from: Math.max(1, g.from | 0), a: Math.min(9, Math.max(1, g.a | 0)), s: Math.min(9, Math.max(0, g.s | 0)) })).sort((x, y) => x.from - y.from);
+  if (!segs.length || segs[0].from !== 1) segs.unshift({ from: 1, a: T.rh.a, s: T.rh.s });
+  return { done: Math.max(0, v.done | 0), segs };
+}
+
+/* ---------- scarf rows ---------- */
+function segAt(i) { let g = st.segs[0], k = 0; st.segs.forEach((x, j) => { if (x.from <= i) { g = x; k = j; } }); return [g, k]; }
+function rowType(i) { if (i === 0) return 's'; const [g] = segAt(i); return ((i - g.from) % (g.a + g.s)) < g.a ? 'a' : 's'; }
+function buildRows() {
+  const rows = []; let sts = T.start;
+  for (let i = 0; i < 3000; i++) {
+    const t = rowType(i); if (t === 'a') sts += T.inc;
+    rows.push({ i, t, sts });
+    if (sts >= T.target && rowType(i + 1) === 'a' && i >= st.done - 1) break;
+  }
+  return rows;
+}
+function blockKey(i) {
+  if (i === 0) return 'start';
+  const [g, k] = segAt(i), L = g.a + g.s, n = L >= 3 ? L : L * Math.ceil(4 / L);
+  return k + ':' + Math.floor((i - g.from) / n);
+}
+const firstOK = () => { const g = st.segs[0]; return g.a === 3 && g.s === 1 && st.segs.every(x => x === g || x.from >= 9) && T.first; };
+
+/* ---------- slipper plan: my own sizing, from a felting gauge of 11 sts x 15 rows before, about 13.5 x 26 after ---------- */
+function slipPlan(s) {
+  const F = s.foot >= 18 ? s.foot : (s.size - 2) / 1.5;
+  const L = F - 0.5, Lb = L / 0.577, C = 0.92 * L;
+  const S = Math.max(24, Math.round(C / 0.815 * 1.1 / 4) * 4), S0 = 12, k = (S - S0) / 4;
+  let R = Math.round(Lb * 1.5);
+  const toe = Math.max(2 * k, Math.round(0.21 * R)), Rs = Math.round(0.5 * R);
+  if ((R - Rs - 1) % 2) R += 1;
+  const E = 4, rows = [];
+  let sts = S0, prev = 'n', sumN = 0, sumC = 0;
+  for (let r = 1; r <= R; r++) {
+    const flat = r > Rs; let col, note = [], tag = '';
+    if (r <= toe || r > R - E) col = 'n'; else { const j = (r - toe - 1) % (s.c + s.n); col = j < s.c ? 'c' : 'n'; }
+    if (r <= 2 * k && r % 2 === 1) { sts += 4; tag = 'aug.'; note.push('Aug. avant et après chaque marqueur de côté (+4).'); }
+    if (col !== prev) note.push(col === 'c' ? 'Passe à la crème.' : 'Reprends la marine.');
+    if (r === Rs + 1) { sts += 6; note.push('Monte 3 m., tricote tout le rang à l’endroit, monte 3 m. La suite se tricote à plat.'); }
+    if (r === R) { sts -= 2; tag = 'dim.'; note.push('Jusqu’à 2 m. avant le milieu, 2 m. ensemble 2 fois, puis jusqu’au bout (−2).'); }
+    const side = flat ? ((r - Rs - 1) % 2 ? 'envers' : 'endroit') : '';
+    rows.push({ i: r - 1, r, flat, col, sts, tag, note: note.join(' '), side, sec: r <= toe ? 0 : !flat ? 1 : r > R - E ? 3 : 2 });
+    if (col === 'n') sumN += sts; else sumC += sts;
+    prev = col;
+  }
+  const g = 0.606 * 0.095, icord = 4 * 0.75 * 2 * (R - Rs) * g;
+  const gN = (sumN * g + icord) * 2 * 1.15, gC = sumC * g * 2 * 1.15;
+  return { F, L, Lb, S, S0, k, R, Rs, toe, rows, gN, gC };
+}
+
+/* ---------- render: header + gestures ---------- */
+function renderPattern() {
+  $('#ttl').textContent = P.title;
+  $('#sub').textContent = P.sub;
+  $('#hero').innerHTML = P.hero();
+  $('#specs').innerHTML = P.specs.map(s => `<li>${esc(s)}</li>`).join('');
+  $('#vidp').hidden = !P.vid; $('#vid').href = P.vid || '#'; $('#vid').textContent = P.vidT || '';
+  $('#pick').hidden = PATTERNS.length < 2;
+  $('#pick').innerHTML = PATTERNS.map(p => `<a class="chip" href="#${esc(p.id)}" ${p === P ? 'aria-current="page"' : ''}>${esc(p.title)}</a>`).join('');
+  $('#docp').hidden = !P.doc; $('#doc').href = P.doc || '#';
+  $('#credit').textContent = P.credit;
+  $('#rowsub').textContent = P.rowsub;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#track').innerHTML = P.gestures.map((g, i) => `<article class="card" aria-label="Geste ${i + 1}">
+    <button class="anim${reduce ? ' paused' : ''}" aria-pressed="${reduce}" aria-label="Animation : ${esc(g.t)}. Touche pour mettre en pause ou relancer.">${ANIM[g.a]()}<span class="ps">${reduce ? 'Touche pour lancer' : 'En pause'}</span></button>
+    <div><p class="num">Geste ${i + 1} sur ${P.gestures.length}</p><h3>${esc(g.t)}</h3><p>${esc(g.txt)}</p>
+    <ul class="keys">${g.keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
+    <a href="${esc(g.v)}" target="_blank" rel="noopener">Voir le geste en vidéo</a></div></article>`).join('');
+  $('#dots').innerHTML = P.gestures.map((g, i) => `<button class="dot" data-g="${i}" aria-label="Geste ${i + 1} : ${esc(g.t)}"></button>`).join('');
+  track.scrollLeft = 0; watchCards(); setIdx(0);
+}
+const track = $('#track');
+let idx = 0, io = null;
+function setIdx(i) {
+  idx = i; const n = P.gestures.length;
+  $('#cnt').textContent = `${i + 1} / ${n}`;
+  $('#prev').disabled = i === 0; $('#next').disabled = i === n - 1;
+  document.querySelectorAll('.dot').forEach((d, j) => d.setAttribute('aria-current', j === i));
+}
+function go(i) { const c = track.children; i = Math.max(0, Math.min(c.length - 1, i)); track.scrollTo({ left: c[i].offsetLeft - c[0].offsetLeft, behavior: 'smooth' }); setIdx(i); }
+function watchCards() {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => e.target.querySelector('.anim').classList.toggle('off', e.intersectionRatio < .55)), { root: track, threshold: [0, .55, 1] });
+  [...track.children].forEach(c => io.observe(c));
+}
+track.addEventListener('scroll', () => { const c = track.children; if (!c.length) return; const w = c[0].offsetWidth + 16; const i = Math.round(track.scrollLeft / w); if (i !== idx) setIdx(Math.min(c.length - 1, i)); }, { passive: true });
+track.addEventListener('click', e => { const b = e.target.closest('.anim'); if (!b) return; const p = b.classList.toggle('paused'); b.setAttribute('aria-pressed', p); b.querySelector('.ps').textContent = 'En pause'; });
+track.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); } });
+$('#prev').addEventListener('click', () => go(idx - 1));
+$('#next').addEventListener('click', () => go(idx + 1));
+$('#dots').addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) go(+d.dataset.g); });
+
+/* ---------- shared row list ---------- */
+function rowList(blocks, done, endHtml) {
+  const curB = blocks.findIndex(b => b.rows.some(r => r.i === done));
+  let html = '';
+  blocks.forEach((b, j) => {
+    const allDone = b.rows.every(r => r.i < done);
+    if (allDone && !open.has(b.k)) { html += `<div class="blk"><button class="fold bh" data-k="${b.k}" aria-expanded="false"><span>${esc(b.head)} · ${b.rows.length > 1 ? 'faits' : 'fait'}</span><span>${b.rows[b.rows.length - 1].sts} m.</span></button></div>`; return; }
+    if (!showAll && curB >= 0 && j > curB + 2) return;
+    if (!showAll && curB < 0 && !allDone) return;
+    html += `<div class="blk">${allDone ? `<button class="fold bh" data-k="${b.k}" aria-expanded="true"><span>${esc(b.head)} · faits</span><span>replier</span></button>` : `<div class="bh"><span>${esc(b.head)}</span><span>${esc(b.right || '')}</span></div>`}`;
+    if (b.note && !allDone) html += `<p class="bn">${esc(b.note)}</p>`;
+    b.rows.forEach(r => {
+      html += `<label class="row${r.i < done ? ' done' : ''}${r.i === done ? ' next' : ''}"><input type="checkbox" data-i="${r.i}" ${r.i < done ? 'checked' : ''} aria-label="${esc(r.label)} terminé">
+        <span><span class="rn">${esc(r.label)}</span>${r.dot ? `<span class="cd ${r.dot}" title="${({ n: 'marine', c: 'crème', r: 'rouge' })[r.dot]}"></span>` : ''}${r.tagT ? `<span class="tg ${r.tagC}">${esc(r.tagT)}</span>` : ''}</span>
+        <span class="st">${r.sts} m.</span>${r.ins ? `<span class="ins">${esc(r.ins)}</span>` : ''}</label>`;
+    });
+    html += '</div>';
+  });
+  if (!showAll && curB >= 0 && blocks.length - 1 > curB + 2) html += `<button class="btn more" id="all">Afficher la suite jusqu'à la fin</button>`;
+  if (showAll || curB < 0 || curB + 2 >= blocks.length - 1) html += endHtml;
+  $('#list').innerHTML = html;
+}
+
+/* ---------- render: scarf tracker ---------- */
+const PRE = [{ a: 1, s: 0, l: 'Chaque rang' }, { a: 3, s: 1, l: '3 sur 4' }, { a: 2, s: 1, l: '2 sur 3' }, { a: 1, s: 1, l: '1 sur 2' }];
+function renderScarf() {
+  const rows = buildRows(), done = st.done, cur = done ? rows[done - 1].sts : T.start, last = st.segs[st.segs.length - 1];
+  const isPre = PRE.find(p => p.a === last.a && p.s === last.s);
+  const pct = Math.min(100, Math.round((cur - T.start) / (T.target - T.start) * 100));
+  const nx = rows[done];
+  $('#sum').innerHTML = `<p class="mut">Où j'en suis</p>
+    <div class="big">${done ? 'Rang ' + done : 'Départ'}</div>
+    <p><b>${cur}</b> mailles sur l'aiguille</p>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement"><i style="width:${pct}%"></i></div>
+    <p class="mut">${pct} % du triangle · environ ${rows.length} rangs au total</p>
+    <p class="nx">${!nx ? 'Terminé : rabats toutes les mailles.' : done ? `Prochain : rang ${done + 1}, ${nx.t === 'a' ? 'avec augmentations' : 'sans augmentation'}` : `Monte ${T.start} mailles, puis tricote le rang 1.`}</p>
+    <button class="btn" id="undo" ${done ? '' : 'disabled'}>Annuler le dernier rang</button>
+    <h3>Rythme des augmentations</h3>
+    <div class="seg">${PRE.map((p, k) => `<button class="btn${!perso && isPre === p ? ' on' : ''}" data-p="${k}" aria-pressed="${!perso && isPre === p}">${p.l}</button>`).join('')}<button class="btn${perso || !isPre ? ' on' : ''}" id="perso" aria-pressed="${perso || !isPre}">Perso</button></div>
+    <div class="perso" ${perso || !isPre ? '' : 'hidden'}>
+      <div class="stp">Avec aug. <button class="btn" data-st="a-" aria-label="Un rang avec augmentation de moins">−</button><output>${last.a}</output><button class="btn" data-st="a+" aria-label="Un rang avec augmentation de plus">+</button></div>
+      <div class="stp">Sans aug. <button class="btn" data-st="s-" aria-label="Un rang sans augmentation de moins">−</button><output>${last.s}</output><button class="btn" data-st="s+" aria-label="Un rang sans augmentation de plus">+</button></div>
+    </div>
+    <p class="mut">${esc(note || `${last.a} rang${last.a > 1 ? 's' : ''} avec augmentations, puis ${last.s} rang${last.s > 1 ? 's' : ''} sans.`)}</p>
+    <p class="mut">${esc(T.hint)}</p>
+    <button class="lnk" id="reset">${resetArm ? 'Oui, tout décocher' : 'Tout recommencer'}</button>
+    <p class="sync">${esc(sync)}</p>`;
+  const ins = firstOK(), bl = [];
+  rows.forEach(r => { const k = blockKey(r.i); if (!bl.length || bl[bl.length - 1].k !== k) bl.push({ k, rows: [] }); bl[bl.length - 1].rows.push({ i: r.i, sts: r.sts, label: 'Rang ' + (r.i + 1), tagT: r.i === 0 ? 'départ' : r.t === 'a' ? 'avec aug.' : 'sans aug.', tagC: r.t, ins: ins && r.i < ins.length ? ins[r.i] : '' }); });
+  bl.forEach(b => { const a = b.rows[0].i + 1, z = b.rows[b.rows.length - 1].i + 1, n = b.rows.filter(r => r.tagC === 'a').length; b.head = b.k === 'start' ? 'Départ' : a === z ? `Rang ${a}` : `Rangs ${a} à ${z}`; b.right = n ? `+${n * T.inc} mailles` : ''; });
+  rowList(bl, done, `<div class="end">${esc(T.end)}</div>`);
+}
+function setRhythm(a, s) {
+  const from = Math.max(1, st.done);
+  st.segs = st.segs.filter(g => g.from < from); st.segs.push({ from, a, s });
+  if (!st.segs.length || st.segs[0].from !== 1) st.segs.unshift({ from: 1, a, s });
+  note = from > 1 ? `Nouveau rythme à partir du rang ${from + 1}.` : '';
+  save(); renderRows();
+}
+
+/* ---------- render: slipper tracker ---------- */
+const SEC = ['Pointe, en marine', 'Pied, en rond et en rayures', 'Talon, à plat', 'Fin, en marine'];
+function renderSlip() {
+  const pl = slipPlan(st), w = st.which, done = Math.min(st.done[w], pl.R), rows = pl.rows;
+  const cur = done ? rows[done - 1] : null, nx = rows[done];
+  const pct = Math.round(done / pl.R * 100), balls = g => Math.max(1, Math.ceil(g / 50));
+  const lab = r => (r.flat ? 'Rang ' : 'Tour ') + r.r;
+  $('#sum').innerHTML = `<div class="seg" role="group" aria-label="Chausson">${[0, 1].map(i => `<button class="btn${w === i ? ' on' : ''}" data-w="${i}" aria-pressed="${w === i}">Chausson ${i + 1}${st.done[i] >= pl.R ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="big" style="margin-top:14px">${cur ? lab(cur) : 'Départ'}</div>
+    <p><b>${cur ? cur.sts : pl.S0}</b> mailles sur l'aiguille</p>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement du chausson"><i style="width:${pct}%"></i></div>
+    <p class="mut">${pct} % du chausson ${w + 1} · ${pl.R} rangs en tout</p>
+    <p class="nx">${!nx ? 'Fini : rabats souplement, puis passe aux finitions.' : `Prochain : ${lab(nx)} en ${nx.col === 'n' ? 'marine' : 'crème'}${nx.side ? ', à l’' + nx.side : ''}`}</p>
+    <button class="btn" id="undo" ${done ? '' : 'disabled'}>Annuler le dernier rang</button>
+    <h3>Ma taille</h3>
+    <div class="fld"><label for="sz">Pointure</label><select id="sz">${SIZES.map(z => `<option value="${z}" ${z === st.size ? 'selected' : ''}>${z}</option>`).join('')}</select>
+      <label for="ft">ou pied</label><input id="ft" type="number" inputmode="decimal" min="18" max="33" step="0.5" placeholder="cm" value="${st.foot || ''}"></div>
+    <div class="kv"><span>Pied</span><b>${pl.F.toFixed(1)} cm</b><span>Avant feutrage</span><b>${Math.round(pl.Lb)} cm de long, ${pl.S} m. autour</b><span>Après feutrage</span><b>environ ${pl.L.toFixed(1)} cm</b><span>Laine, la paire</span><b>${balls(pl.gN)} pelotes marine, ${balls(pl.gC)} crème</b></div>
+    <p class="mut">Pelotes de 50 g d'une très grosse laine 100 % laine, pas superwash. Échantillon avant feutrage : 11 m. et 15 rangs pour 10 cm.</p>
+    <h3>Rythme des rayures</h3>
+    <div class="perso">
+      <div class="stp">Crème <button class="btn" data-sc="c-" aria-label="Un tour de crème de moins">−</button><output>${st.c}</output><button class="btn" data-sc="c+" aria-label="Un tour de crème de plus">+</button></div>
+      <div class="stp">Marine <button class="btn" data-sc="n-" aria-label="Un tour de marine de moins">−</button><output>${st.n}</output><button class="btn" data-sc="n+" aria-label="Un tour de marine de plus">+</button></div>
+    </div>
+    <p class="mut">${st.c % 2 || st.n % 2 ? 'Avec un nombre impair, tu devras couper le fil dans la partie à plat. Un nombre pair est plus simple.' : `${st.c} tours crème, ${st.n} tours marine, en boucle.`}</p>
+    <button class="lnk" id="reset">${resetArm ? 'Oui, tout décocher' : 'Tout recommencer'}</button>
+    <p class="sync">${esc(sync)}</p>`;
+  const bl = [];
+  rows.forEach(r => {
+    const base = r.sec === 0 ? 0 : r.sec === 1 ? pl.toe : r.sec === 2 ? pl.Rs : pl.R - 4;
+    const k = r.sec + ':' + Math.floor((r.r - base - 1) / 6);
+    if (!bl.length || bl[bl.length - 1].k !== k) bl.push({ k, sec: r.sec, rows: [] });
+    bl[bl.length - 1].rows.push({ i: r.i, sts: r.sts, label: lab(r), dot: r.col, tagT: r.tag || r.side, tagC: r.tag === 'aug.' ? 'a' : 's', ins: r.note });
+  });
+  bl.forEach((b, j) => {
+    const a = b.rows[0].label, z = b.rows[b.rows.length - 1].label;
+    b.head = `${SEC[b.sec]} · ${a === z ? a : a + ' à ' + z.replace(/^(Tour|Rang) /, '')}`;
+    if (j === 0) b.note = `Monte ${pl.S0} m. en marine sur 3 aiguilles doubles pointes et ferme le rond. Place le marqueur de début au milieu du dessus du pied, et 2 marqueurs de côté après la 3e et la 9e maille.`;
+  });
+  rowList(bl, done, `<div class="end">Les deux chaussons sont tricotés ? Finitions :<ol><li>Rabats souplement au rang suivant.</li><li>Ferme la pointe et couds le talon (geste 5).</li><li>Fais la bordure i-cord en marine autour de l'ouverture (geste 6).</li><li>Rentre les fils, puis feutre la paire (geste 7).</li></ol></div>`);
+}
+
+/* ---------- flat slipper (Nourish and Nestle): numbers from the original pattern ---------- */
+const SZ_NN = [
+  { k: 'XS', eu: '34–35', len: '20,5 à 21 cm', co: 33, h: 10, mid: 10, top: 26, s: 11, sole: 51 },
+  { k: 'S', eu: '36–37', len: '21,5 à 23 cm', co: 34, h: 10, mid: 12, top: 28, s: 15, sole: 55 },
+  { k: 'M', eu: '38–39', len: '23,5 à 24 cm', co: 34, h: 10, mid: 12, top: 28, s: 19, sole: 59 },
+  { k: 'L', eu: '40–41', len: '25 à 26 cm', co: 35, h: 10, mid: 13, top: 29, s: 23, sole: 63 },
+  { k: 'XL', eu: '42–44', len: '27,5 à 28 cm', co: 36, h: 12, mid: 14, top: 30, s: 27, sole: 67 }
+];
+const SECNN = ['Talon', 'Dessus du pied', 'Semelle'], COLN = { c: 'crème', n: 'marine', r: 'rouge' };
+const DEC = 'Diminution : 1 end, ssk, endroit jusqu’aux 3 dernières m., 2 ens, 1 end (−2).';
+function nnPlan(z) {
+  const rows = [], stripe = r => ((r - 1) >> 2) % 2 ? 'n' : 'c', side = r => r % 2 ? 'endroit' : 'envers';
+  let i = 0;
+  for (let r = 1; r <= z.h; r++) {
+    const note = [];
+    if (r > 1 && stripe(r) !== stripe(r - 1)) note.push(stripe(r) === 'n' ? 'Passe au marine.' : 'Reprends la crème.');
+    if (r === z.h) note.push('Ensuite, rabats toutes les mailles et coupe le fil.');
+    rows.push({ i: i++, sec: 0, r, col: stripe(r), sts: z.co, tag: '', side: side(r), note: note.join(' ') });
+  }
+  const last = z.s + 23, decs = [4, 8, 12, 14, 16, 18, 20, 22].map(d => z.s + d);
+  let sts = z.top;
+  for (let r = 1; r <= last; r++) {
+    const note = []; let tag = '';
+    if (r === 1) { tag = 'relevé'; note.push(`Endroit du talon face à toi, marqueur en bas : relève 8 m. le long du petit côté droit, de bas en haut. Monte ${z.mid} m. (geste 3), puis relève 8 m. le long de l’autre côté, de haut en bas.`); }
+    else if (stripe(r) !== stripe(r - 1)) note.push(stripe(r) === 'n' ? 'Passe au marine.' : 'Reprends la crème.');
+    if (decs.includes(r)) { sts -= 2; tag = 'dim.'; note.push(DEC); }
+    if (r === last) note.push('Ne rabats pas : la semelle continue sur ces mailles.');
+    rows.push({ i: i++, sec: 1, r, col: stripe(r), sts, tag, side: side(r), note: note.join(' ') });
+  }
+  const R = z.sole + 6;
+  for (let r = 1; r <= R; r++) {
+    const note = []; let tag = '';
+    if (r === 1) { sts -= 2; tag = 'dim.'; note.push('Coupe la crème et le marine (15 cm), attache le rouge. ' + DEC); }
+    else if (r === 3 || r === 5 || r === 7) { sts += 2; tag = 'aug.'; note.push('Augmentation : 2 end, augm. G, endroit jusqu’aux 2 dernières m., augm. D, 2 end (+2).'); }
+    else if (r > z.sole && r % 2) { sts -= 2; tag = 'dim.'; note.push(DEC); }
+    if (r === R) note.push('Puis rabats toutes les mailles au rang suivant, à l’envers.');
+    rows.push({ i: i++, sec: 2, r, col: 'r', sts, tag, side: side(r), note: note.join(' ') });
+  }
+  return rows;
+}
+function renderNN() {
+  const z = SZ_NN[st.size], rows = nnPlan(z), w = st.which, done = Math.min(st.done[w], rows.length);
+  const cur = done ? rows[done - 1] : null, nx = rows[done], pct = Math.round(done / rows.length * 100);
+  $('#sum').innerHTML = `<div class="seg" role="group" aria-label="Chausson">${[0, 1].map(i => `<button class="btn${w === i ? ' on' : ''}" data-w="${i}" aria-pressed="${w === i}">Chausson ${i + 1}${st.done[i] >= rows.length ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="big" style="margin-top:14px">${cur ? 'Rang ' + cur.r : 'Départ'}</div>
+    <p class="mut">${cur ? SECNN[cur.sec] : 'Talon'}</p>
+    <p><b>${cur ? cur.sts : z.co}</b> mailles sur l'aiguille</p>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement du chausson"><i style="width:${pct}%"></i></div>
+    <p class="mut">${pct} % du chausson ${w + 1} · ${rows.length} rangs en tout</p>
+    <p class="nx">${!nx ? 'Fini : passe aux finitions, en bas de la liste.' : `Prochain : ${SECNN[nx.sec].toLowerCase()}, rang ${nx.r} en ${COLN[nx.col]}${nx.tag === 'relevé' ? ', en relevant les mailles' : ', à l’' + nx.side}`}</p>
+    <button class="btn" id="undo" ${done ? '' : 'disabled'}>Annuler le dernier rang</button>
+    <h3>Ma taille</h3>
+    <div class="fld"><label for="nsz">Taille</label><select id="nsz">${SZ_NN.map((s, k) => `<option value="${k}" ${k === st.size ? 'selected' : ''}>${s.k} · pointure ${s.eu}</option>`).join('')}</select></div>
+    <div class="kv"><span>Après feutrage</span><b>${z.len} de long</b><span>Montage du talon</span><b>${z.co} mailles</b><span>Laine, la paire</span><b>2 pelotes par couleur</b></div>
+    <p class="mut">Mesure ton pied et prends la taille la plus proche. DROPS Snow, 50 g pour 50 m : crème et marine pour les rayures, rouge pour la semelle et la bordure.</p>
+    <button class="lnk" id="reset">${resetArm ? 'Oui, tout décocher' : 'Tout recommencer'}</button>
+    <p class="sync">${esc(sync)}</p>`;
+  const bl = [];
+  rows.forEach(r => {
+    const n = r.sec === 2 ? 6 : 4, k = r.sec + ':' + Math.floor((r.r - 1) / n);
+    if (!bl.length || bl[bl.length - 1].k !== k) bl.push({ k, sec: r.sec, rows: [] });
+    bl[bl.length - 1].rows.push({ i: r.i, sts: r.sts, label: 'Rang ' + r.r, dot: r.col, tagT: r.tag || r.side, tagC: r.tag === 'aug.' || r.tag === 'relevé' ? 'a' : 's', ins: r.note });
+  });
+  const firstNote = [`Monte ${z.co} m. en crème avec ton montage habituel. Accroche un marqueur sur ce bord : c’est le bas du talon.`, 'Le talon se courbe en U : c’est normal. Le rang 1 compte dans la 1re rayure crème.', 'La semelle continue le dessus : le tricot se replie au bout du pied. On recommence à compter à 1.'];
+  bl.forEach(b => {
+    const a = b.rows[0].label, y = b.rows[b.rows.length - 1].label;
+    b.head = `${SECNN[b.sec]} · ${a === y ? a : 'Rangs ' + a.slice(5) + ' à ' + y.slice(5)}`;
+    if (b.k === b.sec + ':0') b.note = firstNote[b.sec];
+  });
+  rowList(bl, done, `<div class="end">Les deux chaussons sont tricotés ? Finitions :<ol><li>Assemble (geste 7) : attache le milieu du bout de la semelle au milieu du bas du talon, puis ses deux coins au talon juste en face. Couds chaque côté de la pointe vers le talon : le talon descend sur les côtés de la semelle.</li><li>Fais la bordure i-cord en rouge autour de l’ouverture (geste 8).</li><li>Rentre les fils, puis feutre la paire (geste 9).</li></ol></div>`);
+}
+
+function renderRows() { P.kind === 'slipper' ? renderSlip() : P.kind === 'flat' ? renderNN() : renderScarf(); }
+function setDone(v) { if (Array.isArray(st.done)) st.done[st.which] = v; else st.done = v; }
+function getDone() { return Array.isArray(st.done) ? st.done[st.which] : st.done; }
+
+$('#sum').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'undo') { setDone(Math.max(0, getDone() - 1)); save(); renderRows(); return; }
+  if (t.id === 'reset') { if (!resetArm) { resetArm = true; renderRows(); setTimeout(() => { if (resetArm) { resetArm = false; renderRows(); } }, 4000); } else { resetArm = false; st = fresh(); note = ''; open.clear(); save(); renderRows(); } return; }
+  if (P.kind !== 'scarf') {
+    if (t.dataset.w) { st.which = +t.dataset.w; open.clear(); showAll = false; save(); renderRows(); }
+    else if (t.dataset.sc) { const k = t.dataset.sc[0], o = t.dataset.sc[1] === '+' ? 1 : -1; st[k] = Math.min(9, Math.max(1, st[k] + o)); save(); renderRows(); }
+    return;
+  }
+  const last = st.segs[st.segs.length - 1];
+  if (t.dataset.p) { perso = false; const p = PRE[+t.dataset.p]; setRhythm(p.a, p.s); }
+  else if (t.id === 'perso') { perso = true; renderRows(); }
+  else if (t.dataset.st) { const [k, o] = [t.dataset.st[0], t.dataset.st[1]]; let a = last.a, s = last.s; if (k === 'a') a = Math.min(9, Math.max(1, a + (o === '+' ? 1 : -1))); else s = Math.min(9, Math.max(0, s + (o === '+' ? 1 : -1))); perso = true; setRhythm(a, s); }
+});
+$('#sum').addEventListener('change', e => {
+  if (P.kind === 'flat') { if (e.target.id === 'nsz') { st.size = +e.target.value; save(); renderRows(); } return; }
+  if (P.kind !== 'slipper') return;
+  if (e.target.id === 'sz') { st.size = +e.target.value; st.foot = 0; }
+  if (e.target.id === 'ft') { const v = parseFloat(String(e.target.value).replace(',', '.')); st.foot = v >= 18 && v <= 33 ? v : 0; }
+  save(); renderRows();
+});
+$('#list').addEventListener('change', e => {
+  const c = e.target.closest('input[data-i]'); if (!c) return;
+  const i = +c.dataset.i; setDone(c.checked ? i + 1 : i); note = ''; save(); renderRows();
+});
+$('#list').addEventListener('click', e => {
+  const f = e.target.closest('.fold'); if (f) { open.has(f.dataset.k) ? open.delete(f.dataset.k) : open.add(f.dataset.k); renderRows(); }
+  if (e.target.id === 'all') { showAll = true; renderRows(); }
+});
+
+/* ---------- saving: this device first, then synced across devices ---------- */
+function setSync(t) { sync = t; const s = document.querySelector('.sync'); if (s) s.textContent = t; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} if (ref) { pending = true; flush(); } }
+async function flush() {
+  if (writing || !pending || !ref) return;
+  writing = true; pending = false;
+  const r = ref;
+  try { await r.set(JSON.parse(JSON.stringify(st))); setSync('Synchronisé sur tous tes appareils'); }
+  catch (e) { setSync('Sauvegardé sur cet appareil seulement'); }
+  writing = false; if (pending) flush();
+}
+async function connect() {
+  ref = null;
+  if (!dbNS || !uid) return;
+  const key = KEY;
+  try {
+    const r = dbNS.collection('data/users/' + uid).doc(key);
+    const snap = await r.get();
+    if (key !== KEY) return;
+    ref = r;
+    const v = snap && typeof snap.data === 'function' ? snap.data() : snap;
+    if (v && typeof v === 'object' && v.done !== undefined) { st = clean(v); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} renderRows(); }
+    else if (Array.isArray(st.done) ? st.done[0] + st.done[1] > 0 : st.done > 0) { pending = true; flush(); }
+    setSync('Synchronisé sur tous tes appareils');
+  } catch (e) { ref = null; setSync('Sauvegardé sur cet appareil'); }
+}
+function loadPattern() {
+  P = PATTERNS.find(p => '#' + p.id === location.hash) || PATTERNS[0]; T = P.trk; KEY = 'tricot-' + P.id;
+  st = fresh(); open = new Set(); showAll = false; perso = false; note = ''; resetArm = false;
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) st = clean(v); } catch (e) {}
+  renderPattern(); renderRows(); connect();
+}
+addEventListener('hashchange', loadPattern);
+loadPattern();
+(async () => {
+  const c = window.claude; if (!c || !c.use) return;
+  const timer = setTimeout(() => setSync('Sauvegardé sur cet appareil'), 10000);
+  try {
+    const [d, u] = await Promise.all([c.use('db'), c.use('user')]);
+    clearTimeout(timer);
+    if (!d || !u) return setSync('Sauvegardé sur cet appareil');
+    uid = await u.id(); dbNS = d; await connect();
+  } catch (e) { clearTimeout(timer); setSync('Sauvegardé sur cet appareil'); }
+})();
+})();
+</script>
+</body>
+</html>

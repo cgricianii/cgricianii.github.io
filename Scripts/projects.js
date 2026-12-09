@@ -9,7 +9,7 @@
      title    : { en, fr }
      desc     : { en, fr }
      tags     : list of short tools or topics
-     link     : optional { href, en, fr } — a button / the whole card becomes a link
+     link     : optional { href, en, fr, track } — the whole card becomes a link; track = name in visit stats
      stats    : (featured only) up to 4 { value, en, fr }
      steps    : (featured only) short pipeline steps { en, fr }
    ========================================================================== */
@@ -62,7 +62,8 @@ window.PROJECTS = [
       en: 'An interactive decision tree that tells an auditor which Citeo material tariff applies to each packaging unit, with the 2023 and 2024 rules side by side, the full tariff grid and what changed between the two years. Built to classify declared products quickly and consistently.',
       fr: 'Un arbre de décision interactif qui indique à l’auditeur quel tarif matériau Citeo s’applique à chaque unité d’emballage, avec les règles 2023 et 2024 côte à côte, la grille tarifaire complète et ce qui a changé d’une année sur l’autre. Conçu pour classer les produits déclarés vite et de façon homogène.'
     },
-    tags: [{ en: 'Decision tree', fr: 'Arbre de décision' }, { en: 'EPR rules', fr: 'Règles REP' }, 'HTML · JS']
+    tags: [{ en: 'Decision tree', fr: 'Arbre de décision' }, { en: 'EPR rules', fr: 'Règles REP' }, 'HTML · JS'],
+    link: { href: 'projects/codif-rep/', en: 'Try the decision tree', fr: 'Tester l’arbre de décision', track: 'demo-codif-rep' }
   },
   {
     kinds: ['data'],
@@ -117,7 +118,8 @@ window.PROJECTS = [
       en: 'A personal app built with Claude for learning to knit: each pattern shows the finished piece, animated diagrams of every new stitch with drawn hands, and a row tracker to tick off progress. New patterns plug into the same structure, and I am exploring it as a product idea.',
       fr: 'Une appli personnelle construite avec Claude pour apprendre à tricoter : chaque patron montre la pièce finie, des schémas animés de chaque nouveau geste avec des mains dessinées, et un suivi des rangs à cocher. Chaque nouveau patron reprend la même structure, et j’explore l’idée d’en faire un produit.'
     },
-    tags: [{ en: 'Product design', fr: 'Design produit' }, { en: 'SVG animation', fr: 'Animation SVG' }, { en: 'Built with AI', fr: 'Construit avec l’IA' }]
+    tags: [{ en: 'Product design', fr: 'Design produit' }, { en: 'SVG animation', fr: 'Animation SVG' }, { en: 'Built with AI', fr: 'Construit avec l’IA' }],
+    link: { href: 'projects/tricot/', en: 'Try the app (in French)', fr: 'Essayer l’appli', track: 'demo-tricot' }
   },
   {
     kinds: ['data'],
@@ -129,6 +131,6 @@ window.PROJECTS = [
       fr: 'Travaux et expérimentations en deep learning : CNN, RNN et NLP, avec le code sur GitHub.'
     },
     tags: ['CNN · RNN', 'NLP', 'Keras'],
-    link: { href: 'https://github.com/cgricianii/Deep-Learning', en: 'View on GitHub', fr: 'Voir sur GitHub' }
+    link: { href: 'https://github.com/cgricianii/Deep-Learning', en: 'View on GitHub', fr: 'Voir sur GitHub', track: 'github-deep-learning' }
   }
 ];
