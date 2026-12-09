@@ -34,6 +34,7 @@ Mark at most one project with `featured: true` for the large card at the top.
 
 - `projects/tricot/` — Mes patrons tricot (knitting companion app, in French). Progress is saved in the visitor's browser.
 - `projects/codif-rep/` — interactive decision tree for Citeo packaging tariff codes (2023 and 2024).
+- `projects/suivi-audits/` — Cadence, an anonymised demo of the EPR audit-campaign tracking app (role-based screens, call script, letters, workload planning, audit log). All names and data are fictional; changes are saved in the visitor's browser.
 
 ## Visit statistics
 
