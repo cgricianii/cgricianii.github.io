@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Statistiques — cgricianii.github.io</title>
+    <link rel="icon" href="../Images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="../Style%20Sheets/site.css" rel="stylesheet">
+    <style>
+      .stats-wrap { padding: 56px 0 80px; }
+      .stats-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 32px; }
+      .stats-head h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; }
+      .stats-head p { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 36px; }
+      .box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+      .box .n { font-family: var(--font-display); font-size: 44px; line-height: 1; color: var(--moss); font-variant-numeric: tabular-nums; }
+      .box.alt .n { color: var(--blush); }
+      .box .l { font-size: 14px; color: var(--ink-2); }
+      .box .d { font: 12px var(--font-mono); color: var(--muted); }
+      h2 { font-family: var(--font-display); font-weight: 400; font-size: 24px; margin-bottom: 14px; }
+      .msg { background: var(--blush-soft); border: 1px solid #e6c8c0; border-radius: var(--radius); padding: 16px 18px; font-size: 14.5px; margin-bottom: 28px; }
+      .msg[hidden] { display: none; }
+      .foot { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+      .foot a { text-decoration: underline; }
+    </style>
+  </head>
+  <body class="dotgrid">
+    <main class="container stats-wrap">
+      <header class="stats-head">
+        <div>
+          <p class="kicker">[ statistiques ]</p>
+          <h1>Visites du portfolio</h1>
+          <p id="updated">Chargement…</p>
+        </div>
+        <a class="btn btn-line" href="../">← Retour au site</a>
+      </header>
+
+      <p class="msg" id="msg" hidden></p>
+
+      <h2>Visites</h2>
+      <div class="grid" id="visits"></div>
+
+      <h2>Clics</h2>
+      <div class="grid" id="clicks"></div>
+
+      <p class="foot">Chiffres depuis le début, fournis par GoatCounter (sans cookies). Pages vues totales, y compris les visites répétées.
+        Détail jour par jour : <a href="https://cgricianii.goatcounter.com" target="_blank" rel="noopener">cgricianii.goatcounter.com</a>.</p>
+    </main>
+
+    <script>
+    (function () {
+      var BASE = 'https://cgricianii.goatcounter.com/counter/';
+      var VISITS = [
+        { label: 'Toutes les pages', paths: ['TOTAL'], note: 'pages vues au total' },
+        { label: 'Page d’accueil', paths: ['/'] },
+        { label: 'Démo appli tricot', paths: ['/projects/tricot/'] },
+        { label: 'Démo arbre de décision REP', paths: ['/projects/codif-rep/'] }
+      ];
+      var CLICKS = [
+        { label: 'Téléchargements du CV', paths: ['click-cv-download-hero', 'click-cv-download-nav', 'click-cv-download-contact'], note: 'en-tête, menu et contact' },
+        { label: 'Clics vers la démo tricot', paths: ['click-demo-tricot'] },
+        { label: 'Clics vers la démo REP', paths: ['click-demo-codif-rep'] },
+        { label: 'Clics vers LinkedIn', paths: ['click-linkedin'] },
+        { label: 'E-mail copié', paths: ['click-email-copy'] },
+        { label: 'Clics vers GitHub (deep learning)', paths: ['click-github-deep-learning'] }
+      ];
+
+      var blocked = false, failed = false;
+
+      function toInt(v) { return parseInt(String(v == null ? '0' : v).replace(/[^0-9]/g, ''), 10) || 0; }
+
+      function fetchCount(path) {
+        return fetch(BASE + encodeURIComponent(path) + '.json', { cache: 'no-store' })
+          .then(function (r) {
+            if (r.status === 404) return 0;            // no visit recorded yet
+            if (r.status === 403) { blocked = true; return 0; }
+            if (!r.ok) { failed = true; return 0; }
+            return r.json().then(function (j) { return toInt(j.count); });
+          })
+          .catch(function () { failed = true; return 0; });
+      }
+
+      function render(target, items, alt) {
+        var el = document.getElementById(target);
+        el.innerHTML = '';
+        return Promise.all(items.map(function (it) {
+          var box = document.createElement('div');
+          box.className = 'box' + (alt ? ' alt' : '');
+          var n = document.createElement('p'); n.className = 'n'; n.textContent = '…';
+          var l = document.createElement('p'); l.className = 'l'; l.textContent = it.label;
+          box.appendChild(n); box.appendChild(l);
+          if (it.note) { var d = document.createElement('p'); d.className = 'd'; d.textContent = it.note; box.appendChild(d); }
+          el.appendChild(box);
+          return Promise.all(it.paths.map(fetchCount)).then(function (vals) {
+            n.textContent = vals.reduce(function (a, b) { return a + b; }, 0).toLocaleString('fr-FR');
+          });
+        }));
+      }
+
+      Promise.all([render('visits', VISITS, false), render('clicks', CLICKS, true)]).then(function () {
+        var now = new Date();
+        document.getElementById('updated').textContent = 'Mis à jour le ' + now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        var msg = document.getElementById('msg');
+        if (blocked) {
+          msg.textContent = 'Les compteurs ne sont pas encore accessibles. Dans GoatCounter, ouvre les réglages et coche l’option « Allow adding visitor counts on your website », puis recharge cette page.';
+          msg.hidden = false;
+        } else if (failed) {
+          msg.textContent = 'Impossible de joindre GoatCounter pour le moment. Vérifie que le compte « cgricianii » existe, puis recharge la page.';
+          msg.hidden = false;
+        }
+      });
+    })();
+    </script>
+  </body>
+</html>
