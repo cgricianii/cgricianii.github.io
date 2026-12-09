@@ -226,7 +226,7 @@
             '<h3 class="feature-title">' + esc(tr(f.title, lang)) + '</h3>' +
             '<p class="feature-desc">' + esc(tr(f.desc, lang)) + '</p>' +
             tagList(f.tags, lang) +
-            (f.link ? '<a class="btn btn-line btn-sm" href="' + esc(f.link.href) + '" target="_blank" rel="noopener">' + esc(tr(f.link, lang)) + ' ↗</a>' : '') +
+            (f.link ? '<a class="btn btn-line btn-sm" href="' + esc(f.link.href) + '" target="_blank" rel="noopener"' + (f.link.track ? ' data-track="' + esc(f.link.track) + '"' : '') + '>' + esc(tr(f.link, lang)) + ' ↗</a>' : '') +
           '</div>' +
           '<div class="feature-visual">' +
             '<dl class="feature-stats">' + (f.stats || []).map(function (st) {

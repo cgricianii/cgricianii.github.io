@@ -256,7 +256,6 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .contact-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 5.5vw, 60px); letter-spacing: -.02em; line-height: 1.05; }
 .contact-desc { margin: 14px auto 30px; color: var(--ink-2); max-width: 480px; }
 .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.contact-phone { margin-top: 20px; font: 13px var(--font-mono); color: var(--muted); }
 .copy-done { display: none; }
 .copied .copy-label { display: none; }
 .copied .copy-done { display: inline; }

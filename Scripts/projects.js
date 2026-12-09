@@ -18,7 +18,7 @@ window.PROJECTS = [
     featured: true,
     kinds: ['data', 'epr'],
     pixel: 'db',
-    meta: { en: 'Crowe Praxiam · 2026', fr: 'Crowe Praxiam · 2026' },
+    meta: { en: 'EPR audit firm · 2026', fr: 'Cabinet d’audit REP · 2026' },
     title: {
       en: 'One audit platform instead of ten spreadsheets',
       fr: 'Une plateforme d’audit à la place de dix tableurs'
@@ -28,6 +28,7 @@ window.PROJECTS = [
       fr: 'Les audits REP reposaient sur dix fichiers Excel partagés par toute l’équipe. J’ai construit seule une plateforme d’audit unique, avec une base PostgreSQL, Docker et une interface Streamlit, aujourd’hui utilisée par 13 auditeurs. Derrière, des pipelines Python nettoient et classent jusqu’à 700 Mo de données de ventes de marketplaces chaque trimestre.'
     },
     tags: ['Python', 'PostgreSQL', 'Docker', 'Streamlit', 'pandas'],
+    link: { href: 'projects/suivi-audits/', en: 'Try the demo (fictional data)', fr: 'Tester la démo (données fictives)', track: 'demo-suivi-audits' },
     stats: [
       { value: '10 → 1', en: 'Excel files replaced by one platform', fr: 'fichiers Excel remplacés par une plateforme' },
       { value: '13', en: 'auditors using it', fr: 'auditeurs l’utilisent' },
