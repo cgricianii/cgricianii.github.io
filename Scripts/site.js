@@ -242,7 +242,7 @@
     }
     grid.innerHTML = list.filter(function (p) { return !p.featured; }).map(function (p) {
       var tag = p.link ? 'a' : 'article';
-      var attrs = p.link ? ' class="card card-link" href="' + esc(p.link.href) + '" target="_blank" rel="noopener"' : ' class="card"';
+      var attrs = p.link ? ' class="card card-link" href="' + esc(p.link.href) + '" target="_blank" rel="noopener"' + (p.link.track ? ' data-track="' + esc(p.link.track) + '"' : '') : ' class="card"';
       return '<' + tag + attrs + ' data-reveal>' +
         '<div class="card-art" data-pixel="' + esc(p.pixel) + '" aria-hidden="true"></div>' +
         '<div class="card-body">' +
@@ -250,6 +250,7 @@
           '<h3>' + esc(tr(p.title, lang)) + (p.link ? ' <span aria-hidden="true">↗</span>' : '') + '</h3>' +
           '<p>' + esc(tr(p.desc, lang)) + '</p>' +
           tagList(p.tags, lang) +
+          (p.link ? '<span class="card-cta">' + esc(tr(p.link, lang)) + ' <span aria-hidden="true">→</span></span>' : '') +
         '</div>' +
       '</' + tag + '>';
     }).join('');
@@ -510,6 +511,17 @@
   window.addEventListener('resize', function () {
     clearTimeout(gt);
     gt = setTimeout(function () { if (window.innerWidth !== gw) { gw = window.innerWidth; drawGrass(); } }, 200);
+  });
+
+  /* ---------------- Visit statistics: count clicks (GoatCounter) ---------------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-track]') : null;
+    if (!el) return;
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: 'click-' + el.getAttribute('data-track'), title: el.textContent.trim().slice(0, 60), event: true });
+      }
+    } catch (err) { /* statistics are optional */ }
   });
 
   /* ---------------- Copy email ---------------- */

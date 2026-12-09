@@ -354,3 +354,5 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 }
 
 .chip-side { color: #7a5c74; border-color: #e6d6e1; background: #f6eef3; }
+.card-cta { font: 500 13px var(--font-mono); color: var(--moss); padding-top: 6px; }
+.card-link:hover .card-cta { text-decoration: underline; }
