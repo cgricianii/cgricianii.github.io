@@ -112,6 +112,32 @@
       '....##.....',
       '...........'
     ],
+    tree: [
+      '....###....',
+      '....###....',
+      '.....#.....',
+      '..#######..',
+      '..#.....#..',
+      '.###...###.',
+      '.###...###.',
+      '.#.#...#.#.',
+      'oo.oo.oo.oo',
+      'oo.oo.oo.oo',
+      '...........'
+    ],
+    yarn: [
+      '#.......#..',
+      '.#.....#...',
+      '..#ooo#....',
+      '.ooo#ooo...',
+      'oo.oo.ooo..',
+      'ooo.oo.oo..',
+      'oo.oo.ooo..',
+      'ooo.oo.oo..',
+      '.ooooooo...',
+      '..ooooo....',
+      '...........'
+    ],
     nodes: [
       '##.......##',
       '##.......##',
@@ -169,7 +195,7 @@
 
   /* ---------------- Projects (data in Scripts/projects.js) ---------------- */
   var currentLang = 'en';
-  var KIND_LABEL = { data: 'DATA', consulting: 'CONSULTING', epr: { en: 'EPR', fr: 'REP' } };
+  var KIND_LABEL = { data: 'DATA', consulting: 'CONSULTING', epr: { en: 'EPR', fr: 'REP' }, side: { en: 'SIDE PROJECT', fr: 'PROJET PERSO' } };
   function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -178,7 +204,7 @@
   function tr(v, lang) { return (v && typeof v === 'object') ? (v[lang] || v.en || '') : v; }
   function chips(kinds, lang) {
     return (kinds || []).map(function (k) {
-      var cls = k === 'consulting' ? 'chip-consult' : (k === 'epr' ? 'chip-epr' : 'chip-data');
+      var cls = k === 'consulting' ? 'chip-consult' : (k === 'epr' ? 'chip-epr' : (k === 'side' ? 'chip-side' : 'chip-data'));
       return '<span class="chip ' + cls + '">' + esc(tr(KIND_LABEL[k] || k, lang)) + '</span>';
     }).join('');
   }

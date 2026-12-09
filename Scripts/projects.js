@@ -3,8 +3,8 @@
 
    Each project:
      featured : true for the large card at the top (only one)
-     kinds    : any of 'data', 'consulting', 'epr' (small labels on the card)
-     pixel    : icon name — chart, leaf, gear, flame, cycle, globe, nodes, tag, db
+     kinds    : any of 'data', 'consulting', 'epr', 'side' (small labels on the card)
+     pixel    : icon name — chart, leaf, gear, flame, cycle, globe, nodes, tag, db, tree, yarn
      meta     : where / when, in English and French
      title    : { en, fr }
      desc     : { en, fr }
@@ -54,6 +54,17 @@ window.PROJECTS = [
     tags: ['LLMs', 'Python', 'Product data']
   },
   {
+    kinds: ['data', 'epr'],
+    pixel: 'tree',
+    meta: { en: 'Crowe Praxiam · 2026', fr: 'Crowe Praxiam · 2026' },
+    title: { en: 'EPR codification: packaging tariff decision tree', fr: 'Codification REP : arbre de décision des tarifs emballages' },
+    desc: {
+      en: 'An interactive decision tree that tells an auditor which Citeo material tariff applies to each packaging unit, with the 2023 and 2024 rules side by side, the full tariff grid and what changed between the two years. Built to classify declared products quickly and consistently.',
+      fr: 'Un arbre de décision interactif qui indique à l’auditeur quel tarif matériau Citeo s’applique à chaque unité d’emballage, avec les règles 2023 et 2024 côte à côte, la grille tarifaire complète et ce qui a changé d’une année sur l’autre. Conçu pour classer les produits déclarés vite et de façon homogène.'
+    },
+    tags: [{ en: 'Decision tree', fr: 'Arbre de décision' }, { en: 'EPR rules', fr: 'Règles REP' }, 'HTML · JS']
+  },
+  {
     kinds: ['data'],
     pixel: 'flame',
     meta: { en: 'EDHEC × Crédit Agricole · 2026', fr: 'EDHEC × Crédit Agricole · 2026' },
@@ -96,6 +107,17 @@ window.PROJECTS = [
       fr: 'Une feuille de route d’entrée sur le marché espagnol pour une startup colombienne d’UX/UI, présentée à son CEO, avec des rencontres à l’ambassade du Canada.'
     },
     tags: [{ en: 'Market research', fr: 'Étude de marché' }, { en: 'International', fr: 'International' }]
+  },
+  {
+    kinds: ['side'],
+    pixel: 'yarn',
+    meta: { en: 'Built with Claude · 2026', fr: 'Construit avec Claude · 2026' },
+    title: { en: 'Mes patrons tricot — a knitting companion app', fr: 'Mes patrons tricot — une appli compagnon de tricot' },
+    desc: {
+      en: 'A personal app built with Claude for learning to knit: each pattern shows the finished piece, animated diagrams of every new stitch with drawn hands, and a row tracker to tick off progress. New patterns plug into the same structure, and I am exploring it as a product idea.',
+      fr: 'Une appli personnelle construite avec Claude pour apprendre à tricoter : chaque patron montre la pièce finie, des schémas animés de chaque nouveau geste avec des mains dessinées, et un suivi des rangs à cocher. Chaque nouveau patron reprend la même structure, et j’explore l’idée d’en faire un produit.'
+    },
+    tags: [{ en: 'Product design', fr: 'Design produit' }, { en: 'SVG animation', fr: 'Animation SVG' }, { en: 'Built with AI', fr: 'Construit avec l’IA' }]
   },
   {
     kinds: ['data'],

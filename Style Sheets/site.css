@@ -352,3 +352,5 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
   .skills-4 { grid-template-columns: 1fr; }
   .feature-stats { grid-template-columns: 1fr 1fr; }
 }
+
+.chip-side { color: #7a5c74; border-color: #e6d6e1; background: #f6eef3; }
